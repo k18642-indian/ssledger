@@ -937,30 +937,101 @@
           </p>
         </div>
 
+        <!-- Android WebView / APK Safe Backup Mode Notice -->
+        <div id="backup-safe-mode-banner" class="hidden p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+          <p class="font-bold text-amber-950">APK Safe Backup Mode Active</p>
+          <p id="backup-safe-mode-auto-note" class="text-[11px] text-amber-800 leading-relaxed">
+            Direct file downloads can crash Android WebView APKs (such as AppCreator24). Use <strong>Copy Backup Data</strong> below to save your backup safely without closing the app.
+          </p>
+        </div>
+
         <!-- Primary Save Backup Action -->
         <div class="space-y-2">
           <button type="button" id="btn-backup-now" onclick="saveSingleFileBackup(false)" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
             <span id="btn-backup-now-label">Backup Now</span>
           </button>
-          <div class="text-center">
+          <div id="backup-download-local-wrap" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <button type="button" onclick="downloadLocalBackupFile()" class="text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:underline transition">
               Download local copy instead
+            </button>
+            <span class="text-slate-300 text-[10px]">•</span>
+            <button type="button" onclick="enableSafeBackupModeAndShowCopy()" class="text-[11px] font-semibold text-amber-700 hover:underline transition">
+              App closing? Copy backup instead
+            </button>
+          </div>
+          <div id="backup-safe-copy-toggle-wrap" class="hidden text-center">
+            <button type="button" onclick="tryDirectFileDownloadAnyway()" class="text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:underline transition">
+              Try direct file download (browsers only)
             </button>
           </div>
         </div>
 
-        <!-- Restore from Single Backup File -->
+        <!-- Crash-Free Copy Backup Panel (Android WebView / Safe Mode) -->
+        <div id="backup-safe-copy-panel" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-slate-900">Your Backup Data (JSON)</p>
+            <span id="backup-safe-size-label" class="text-[10px] font-semibold text-slate-500">0 KB</span>
+          </div>
+          <textarea id="backup-safe-textarea" readonly rows="4" class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <button type="button" onclick="copySafeBackupText(true)" class="flex-1 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm active:scale-[0.99] transition">
+              Copy Backup Data
+            </button>
+            <button type="button" id="btn-copy-backup-no-logo" onclick="copySafeBackupText(false)" class="hidden py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition">
+              Copy Without Logo
+            </button>
+          </div>
+          <p class="text-[10px] text-slate-500 leading-relaxed">
+            Paste into <strong>Notes / Google Drive / WhatsApp (to yourself)</strong>, or save as <strong>SponsorLedger_Backup.json</strong>. You can restore it below or inside Chrome anytime.
+          </p>
+        </div>
+
+        <!-- Restore from Single Backup File or Pasted Text -->
         <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
           <div>
             <h4 class="text-xs sm:text-sm font-bold text-slate-900">Restore from Backup</h4>
-            <p class="text-[11px] text-slate-600 mt-0.5">Select your saved <strong>SponsorLedger_Backup.json</strong> file from your device or app storage.</p>
+            <p class="text-[11px] text-slate-600 mt-0.5">Select your saved <strong>SponsorLedger_Backup.json</strong> file or paste your copied backup text.</p>
           </div>
-          <input id="backup-restore-file" type="file" accept=".json,application/json,text/plain" onchange="handleRestoreBackupFile(event)" class="sr-only" />
+          <input id="backup-restore-file" type="file" accept="*/*" onchange="handleRestoreBackupFile(event)" class="sr-only" />
           <label for="backup-restore-file" role="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <span>Restore from Backup File</span>
           </label>
+          <div class="text-center">
+            <button type="button" onclick="toggleRestorePasteBox()" class="text-[11px] font-semibold text-emerald-800 hover:underline transition">
+              Or paste backup text to restore
+            </button>
+          </div>
+          <div id="backup-paste-restore-panel" class="hidden pt-1 space-y-2">
+            <textarea id="backup-paste-input" rows="4" placeholder="Paste your copied SponsorLedger backup JSON here..." class="w-full p-2.5 rounded-xl bg-white border border-emerald-200 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-emerald-500"></textarea>
+            <button type="button" onclick="handleRestorePastedBackup()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition">
+              Restore Pasted Backup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6B: SAFE CSV COPY EXPORT (WEBVIEW APK) ==================== -->
+  <div id="modal-safe-export" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Export CSV (Safe Copy)</h3>
+          <p class="text-[11px] text-slate-500">Copy and paste into Google Sheets, Excel, or Notes</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-safe-export')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-3">
+        <p class="text-xs text-slate-600">Direct file downloads can close Android WebView APKs. Copy the CSV text below and paste it into a spreadsheet or save it as a <strong>.csv</strong> file.</p>
+        <textarea id="safe-export-textarea" readonly rows="8" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono text-slate-700 focus:outline-none focus:border-indigo-500"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-safe-export')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Close</button>
+          <button type="button" onclick="copySafeExportText()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Copy CSV Data</button>
         </div>
       </div>
     </div>
@@ -1019,6 +1090,8 @@
     const BACKUP_HANDLE_DB = 'sponsor_ledger_handle_db_v1';
     const BACKUP_HANDLE_STORE = 'handles';
     const BACKUP_HANDLE_KEY = 'single_backup_file';
+    const SAFE_BACKUP_MODE_KEY = 'sponsor_ledger_safe_backup_mode_v1';
+    const PENDING_DOWNLOAD_KEY = 'sponsor_ledger_pending_download_v1';
     const DIRECT_DISTRIBUTOR_ID = '__direct__';
     const DIRECT_DISTRIBUTOR_LABEL = 'Direct / Not Specified';
 
@@ -1042,19 +1115,26 @@
         lastBackupAt: '',
         fileName: DEFAULT_BACKUP_FILENAME
       },
-      linkedFileHandle: null
+      linkedFileHandle: null,
+      safeBackupMode: false,
+      safeModeAutoTriggered: false
     };
 
-    // ==================== FORMATTING & HELPER UTILITIES ====================
-    function formatINR(value) {
-      const num = Number(value) || 0;
-      const isNeg = num < 0;
-      const abs = Math.abs(num);
-      const formatted = abs.toLocaleString('en-IN', {
-        minimumFractionDigits: abs % 1 === 0 ? 0 : 2,
+    // Format numbers as Indian Rupee (₹) strings
+    function formatINR(val) {
+      const num = Math.round((Number(val) || 0) * 100) / 100;
+      const absFormatted = Math.abs(num).toLocaleString('en-IN', {
+        minimumFractionDigits: 0,
         maximumFractionDigits: 2
       });
-      return `${isNeg ? '-' : ''}₹${formatted}`;
+      return num < 0 ? `-₹${absFormatted}` : `₹${absFormatted}`;
+    }
+
+    function copySafeExportText() {
+      const ta = document.getElementById('safe-export-textarea');
+      if (!ta) return;
+      const ok = copyTextReliable(ta.value, ta);
+      showToast(ok ? 'CSV data copied to clipboard.' : 'Tap inside the box, Select All, and Copy.', ok ? 'success' : 'warning');
     }
 
     function escapeHTML(str) {
@@ -3483,16 +3563,36 @@
         }
       });
 
-      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `sponsorship_ledger_${getTodayISO()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      showToast('CSV exported.');
+      const csvString = rows.join('\n');
+      if (isSafeBackupActive()) {
+        const ta = document.getElementById('safe-export-textarea');
+        if (ta) ta.value = csvString;
+        openModal('modal-safe-export');
+        return;
+      }
+
+      try {
+        const blob = new Blob(['\uFEFF' + csvString], { type: 'text/csv;charset=utf-8;' });
+        markPendingDownload();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sponsorship_ledger_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => {
+          clearPendingDownload();
+          URL.revokeObjectURL(url);
+        }, 600);
+        showToast('CSV exported.');
+      } catch (e) {
+        clearPendingDownload();
+        console.warn('CSV direct download failed, using safe copy:', e);
+        const ta = document.getElementById('safe-export-textarea');
+        if (ta) ta.value = csvString;
+        openModal('modal-safe-export');
+      }
     }
 
     function confirmClearAllData() {
@@ -3511,6 +3611,81 @@
     }
 
     // ==================== SINGLE-FILE BACKUP & RESTORE ====================
+    // Detect Android WebView wrappers (like AppCreator24) where blob: downloads & file-share intents can crash the APK
+    function isAndroidWebView() {
+      try {
+        const ua = navigator.userAgent || '';
+        if (/AppCreator/i.test(ua)) return true;
+        if (/Android/i.test(ua) && (/\bwv\b/i.test(ua) || /Version\/\d+\.\d+/i.test(ua))) {
+          return true;
+        }
+      } catch (e) {
+        // Ignore UA access errors
+      }
+      return false;
+    }
+
+    function isSafeBackupActive() {
+      return Boolean(state.safeBackupMode || isAndroidWebView());
+    }
+
+    function markPendingDownload() {
+      try {
+        localStorage.setItem(PENDING_DOWNLOAD_KEY, '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function clearPendingDownload() {
+      try {
+        localStorage.removeItem(PENDING_DOWNLOAD_KEY);
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function checkPreviousDownloadCrash() {
+      try {
+        if (localStorage.getItem(PENDING_DOWNLOAD_KEY) === '1') {
+          localStorage.removeItem(PENDING_DOWNLOAD_KEY);
+          localStorage.setItem(SAFE_BACKUP_MODE_KEY, '1');
+          state.safeBackupMode = true;
+          state.safeModeAutoTriggered = true;
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // Reliable copy helper using document.execCommand('copy') (works in WebViews and iframes)
+    function copyTextReliable(text, visibleTextareaEl = null) {
+      try {
+        if (visibleTextareaEl && visibleTextareaEl.offsetParent !== null) {
+          visibleTextareaEl.focus();
+          visibleTextareaEl.select();
+          visibleTextareaEl.setSelectionRange(0, text.length);
+          return document.execCommand('copy');
+        }
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', '');
+        temp.style.position = 'fixed';
+        temp.style.left = '-9999px';
+        temp.style.top = '0';
+        document.body.appendChild(temp);
+        temp.focus();
+        temp.select();
+        temp.setSelectionRange(0, text.length);
+        const copied = document.execCommand('copy');
+        temp.remove();
+        return copied;
+      } catch (e) {
+        console.warn('Copy failed:', e);
+        return false;
+      }
+    }
+
     function loadBackupMeta() {
       try {
         const raw = localStorage.getItem(BACKUP_META_KEY);
@@ -3521,6 +3696,7 @@
             fileName: parsed.fileName || DEFAULT_BACKUP_FILENAME
           };
         }
+        state.safeBackupMode = localStorage.getItem(SAFE_BACKUP_MODE_KEY) === '1';
       } catch (e) {
         console.warn('Backup metadata load warning:', e);
       }
@@ -3603,10 +3779,12 @@
       } catch (e) {
         // Ignore safely
       }
-      renderBackupStatusUI();
     }
 
-    function buildBackupJSONString() {
+    function buildBackupJSONString(includeLogo = true) {
+      const profile = includeLogo
+        ? state.companyProfile
+        : { ...state.companyProfile, logoData: '' };
       return JSON.stringify({
         app: 'SponsorLedger',
         version: 1,
@@ -3615,7 +3793,7 @@
         distributors: state.distributors,
         products: state.products,
         transactions: state.transactions,
-        companyProfile: state.companyProfile
+        companyProfile: profile
       }, null, 2);
     }
 
@@ -3665,13 +3843,30 @@
       const hintEl = document.getElementById('backup-file-mode-hint');
       const changeBtn = document.getElementById('btn-change-backup-file');
       const nowLabel = document.getElementById('btn-backup-now-label');
+      const safeBanner = document.getElementById('backup-safe-mode-banner');
+      const safeAutoNote = document.getElementById('backup-safe-mode-auto-note');
+      const dlLocalWrap = document.getElementById('backup-download-local-wrap');
+      const safeToggleWrap = document.getElementById('backup-safe-copy-toggle-wrap');
 
+      const safeMode = isSafeBackupActive();
       const displayFileName = state.linkedFileHandle?.name || state.backupMeta.fileName || DEFAULT_BACKUP_FILENAME;
       if (nameEl) nameEl.textContent = displayFileName;
       if (lastEl) lastEl.textContent = `Last backup: ${formatBackupTimestamp(state.backupMeta.lastBackupAt)}`;
-      if (changeBtn) changeBtn.classList.toggle('hidden', !state.linkedFileHandle);
+      if (changeBtn) changeBtn.classList.toggle('hidden', safeMode || !state.linkedFileHandle);
+      if (safeBanner) safeBanner.classList.toggle('hidden', !safeMode);
+      if (dlLocalWrap) dlLocalWrap.classList.toggle('hidden', safeMode);
+      if (safeToggleWrap) safeToggleWrap.classList.toggle('hidden', !safeMode);
 
-      if (state.linkedFileHandle) {
+      if (safeAutoNote) {
+        safeAutoNote.innerHTML = state.safeModeAutoTriggered
+          ? 'The app closed during your last direct file download, so <strong>Safe Copy Backup</strong> is now enabled automatically. Tap <strong>Backup Now</strong> to copy your data without closing the app.'
+          : 'Direct file downloads can crash Android WebView APKs (such as AppCreator24). Use <strong>Copy Backup Data</strong> below to save your backup safely without closing the app.';
+      }
+
+      if (safeMode) {
+        if (nowLabel) nowLabel.textContent = 'Backup Now (Copy Data Safely)';
+        if (hintEl) hintEl.textContent = 'Prepares your full single-file JSON backup to copy safely into Notes, Drive, or Chrome—preventing APK crashes.';
+      } else if (state.linkedFileHandle) {
         if (nowLabel) nowLabel.textContent = 'Update Linked Backup File';
         if (hintEl) hintEl.textContent = 'Tapping Backup Now updates your selected single file directly in place.';
       } else if (typeof window.showSaveFilePicker === 'function') {
@@ -3684,8 +3879,103 @@
     }
 
     function openBackupModal() {
+      document.getElementById('backup-safe-copy-panel')?.classList.add('hidden');
+      document.getElementById('backup-paste-restore-panel')?.classList.add('hidden');
       renderBackupStatusUI();
       openModal('modal-backup');
+    }
+
+    function formatByteSize(str) {
+      const bytes = typeof Blob === 'function' ? new Blob([str]).size : str.length;
+      if (bytes < 1024) return `${bytes} B`;
+      return `${(bytes / 1024).toFixed(1)} KB`;
+    }
+
+    function openSafeCopyBackupPanel(autoCopy = false) {
+      const panel = document.getElementById('backup-safe-copy-panel');
+      const ta = document.getElementById('backup-safe-textarea');
+      const sizeEl = document.getElementById('backup-safe-size-label');
+      const noLogoBtn = document.getElementById('btn-copy-backup-no-logo');
+      if (!panel || !ta) return;
+
+      const jsonString = buildBackupJSONString(true);
+      ta.value = jsonString;
+      if (sizeEl) sizeEl.textContent = formatByteSize(jsonString);
+
+      const hasEmbeddedLogo = Boolean(state.companyProfile?.logoData && String(state.companyProfile.logoData).startsWith('data:'));
+      if (noLogoBtn) noLogoBtn.classList.toggle('hidden', !hasEmbeddedLogo);
+      panel.classList.remove('hidden');
+
+      if (autoCopy) {
+        if (jsonString.length <= 250000) {
+          const copied = copyTextReliable(jsonString, ta);
+          if (copied) {
+            saveBackupMeta(DEFAULT_BACKUP_FILENAME);
+            showToast('Backup copied! Paste into Notes, Drive, or Chrome to save.');
+          } else {
+            showToast('Backup ready below. Tap Copy Backup Data (or Select All → Copy).', 'warning');
+          }
+        } else {
+          showToast('Large backup ready below. Tap Copy Backup Data (or Copy Without Logo).', 'warning');
+        }
+      }
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function copySafeBackupText(includeLogo = true) {
+      const ta = document.getElementById('backup-safe-textarea');
+      const sizeEl = document.getElementById('backup-safe-size-label');
+      const jsonString = buildBackupJSONString(includeLogo);
+      if (ta) ta.value = jsonString;
+      if (sizeEl) sizeEl.textContent = formatByteSize(jsonString);
+
+      const ok = copyTextReliable(jsonString, ta);
+      if (ok) {
+        saveBackupMeta(DEFAULT_BACKUP_FILENAME);
+        showToast(includeLogo ? 'Backup data copied safely!' : 'Backup copied (without embedded logo).');
+      } else {
+        showToast('Could not auto-copy. Tap inside the text box, Select All, and Copy.', 'warning');
+      }
+    }
+
+    function enableSafeBackupModeAndShowCopy() {
+      state.safeBackupMode = true;
+      try {
+        localStorage.setItem(SAFE_BACKUP_MODE_KEY, '1');
+      } catch (e) {
+        // Ignore storage errors
+      }
+      renderBackupStatusUI();
+      openSafeCopyBackupPanel(false);
+    }
+
+    function tryDirectFileDownloadAnyway() {
+      openConfirmDialog(
+        'Try Direct File Download?',
+        'If you are inside an Android APK (like AppCreator24), direct file downloads can close the app. Only continue if you are using a normal web browser (like Chrome).',
+        () => {
+          state.safeBackupMode = false;
+          state.safeModeAutoTriggered = false;
+          try {
+            localStorage.removeItem(SAFE_BACKUP_MODE_KEY);
+          } catch (e) {
+            // Ignore storage errors
+          }
+          renderBackupStatusUI();
+          downloadLocalBackupFile(null, true);
+        }
+      );
+    }
+
+    function toggleRestorePasteBox() {
+      const box = document.getElementById('backup-paste-restore-panel');
+      if (!box) return;
+      const opening = box.classList.contains('hidden');
+      box.classList.toggle('hidden', !opening);
+      if (opening) {
+        const inp = document.getElementById('backup-paste-input');
+        if (inp) inp.focus();
+      }
     }
 
     async function writeContentToFileHandle(handle, content) {
@@ -3706,6 +3996,12 @@
     }
 
     async function saveSingleFileBackup(forcePickNew = false) {
+      // Safe Copy Backup avoids blob:/share crashes inside Android WebView APKs (e.g., AppCreator24)
+      if (!forcePickNew && isSafeBackupActive()) {
+        openSafeCopyBackupPanel(true);
+        return;
+      }
+
       const jsonString = buildBackupJSONString();
       const backupBtn = document.getElementById('btn-backup-now');
       if (backupBtn) backupBtn.disabled = true;
@@ -3780,10 +4076,15 @@
       }
     }
 
-    function downloadLocalBackupFile(precomputedJson = null) {
+    function downloadLocalBackupFile(precomputedJson = null, bypassSafeGuard = false) {
+      if (!bypassSafeGuard && isSafeBackupActive()) {
+        openSafeCopyBackupPanel(true);
+        return;
+      }
       try {
         const jsonString = typeof precomputedJson === 'string' ? precomputedJson : buildBackupJSONString();
         const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+        markPendingDownload();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -3791,12 +4092,17 @@
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        setTimeout(() => {
+          clearPendingDownload();
+          URL.revokeObjectURL(url);
+        }, 600);
         saveBackupMeta(DEFAULT_BACKUP_FILENAME);
         showToast(`Saved locally as ${DEFAULT_BACKUP_FILENAME}.`);
       } catch (e) {
+        clearPendingDownload();
         console.error('Local backup download failed:', e);
-        showToast('Could not create local backup file.', 'error');
+        showToast('Direct download unavailable. Showing safe copy backup.', 'warning');
+        enableSafeBackupModeAndShowCopy();
       }
     }
 
@@ -3808,6 +4114,44 @@
       }
     }
 
+    function processRestoreJSONString(rawText, sourceLabel = 'backup file', onRestored = null) {
+      const parsed = JSON.parse(String(rawText || '').trim());
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error('Invalid JSON backup data.');
+      }
+      const hasValidCollection = ['customers', 'distributors', 'products', 'transactions']
+        .some(k => Array.isArray(parsed[k]));
+      if (!hasValidCollection) {
+        throw new Error('This does not look like a SponsorLedger backup.');
+      }
+
+      const nextCust = Array.isArray(parsed.customers) ? parsed.customers : [];
+      const nextDist = Array.isArray(parsed.distributors) ? parsed.distributors : [];
+      const nextProd = Array.isArray(parsed.products) ? parsed.products : [];
+      const nextTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+
+      openConfirmDialog(
+        'Restore from Backup?',
+        `Replace current records on this device with ${sourceLabel} (${nextCust.length} customers, ${nextDist.length} distributors, ${nextProd.length} products, ${nextTx.length} entries)?`,
+        () => {
+          state.customers = nextCust;
+          state.distributors = nextDist;
+          state.products = nextProd;
+          state.transactions = nextTx;
+          if (parsed.companyProfile && typeof parsed.companyProfile === 'object') {
+            state.companyProfile = { ...state.companyProfile, ...parsed.companyProfile };
+          }
+          closeDrawer('drawer-customer');
+          closeDrawer('drawer-distributor');
+          saveAllLocalData();
+          saveBackupMeta(sourceLabel === 'pasted backup' ? DEFAULT_BACKUP_FILENAME : sourceLabel);
+          if (typeof onRestored === 'function') onRestored();
+          closeModal('modal-backup');
+          showToast('Database restored from backup.');
+        }
+      );
+    }
+
     function handleRestoreBackupFile(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -3815,40 +4159,7 @@
       const reader = new FileReader();
       reader.onload = e => {
         try {
-          const parsed = JSON.parse(String(e.target?.result || ''));
-          if (!parsed || typeof parsed !== 'object') {
-            throw new Error('Invalid JSON file.');
-          }
-          const hasValidCollection = ['customers', 'distributors', 'products', 'transactions']
-            .some(k => Array.isArray(parsed[k]));
-          if (!hasValidCollection) {
-            throw new Error('This file does not look like a SponsorLedger backup.');
-          }
-
-          const nextCust = Array.isArray(parsed.customers) ? parsed.customers : [];
-          const nextDist = Array.isArray(parsed.distributors) ? parsed.distributors : [];
-          const nextProd = Array.isArray(parsed.products) ? parsed.products : [];
-          const nextTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
-
-          openConfirmDialog(
-            'Restore from Backup File?',
-            `Replace current records on this device with ${file.name} (${nextCust.length} customers, ${nextDist.length} distributors, ${nextProd.length} products, ${nextTx.length} entries)?`,
-            () => {
-              state.customers = nextCust;
-              state.distributors = nextDist;
-              state.products = nextProd;
-              state.transactions = nextTx;
-              if (parsed.companyProfile && typeof parsed.companyProfile === 'object') {
-                state.companyProfile = { ...state.companyProfile, ...parsed.companyProfile };
-              }
-              closeDrawer('drawer-customer');
-              closeDrawer('drawer-distributor');
-              saveAllLocalData();
-              saveBackupMeta(file.name);
-              closeModal('modal-backup');
-              showToast('Database restored from backup file.');
-            }
-          );
+          processRestoreJSONString(String(e.target?.result || ''), file.name);
         } catch (err) {
           console.error('Restore parse error:', err);
           showToast(err?.message || 'Could not read backup file.', 'error');
@@ -3863,9 +4174,31 @@
       reader.readAsText(file);
     }
 
+    function handleRestorePastedBackup() {
+      const ta = document.getElementById('backup-paste-input');
+      const raw = (ta?.value || '').trim();
+      if (!raw) {
+        showToast('Paste your copied backup JSON first.', 'error');
+        return;
+      }
+      try {
+        processRestoreJSONString(raw, 'pasted backup', () => {
+          if (ta) ta.value = '';
+          document.getElementById('backup-paste-restore-panel')?.classList.add('hidden');
+        });
+      } catch (err) {
+        console.error('Paste restore error:', err);
+        showToast(err?.message || 'Invalid backup JSON text.', 'error');
+      }
+    }
+
+    // Clear pending download flag safely if the user leaves a normal browser tab right after downloading
+    window.addEventListener('pagehide', clearPendingDownload);
+
     // ==================== BOOTSTRAP APP ====================
     loadLocalDatabase();
     loadBackupMeta();
+    checkPreviousDownloadCrash();
     refreshAllUI();
     initLinkedBackupHandle();
   </script>
