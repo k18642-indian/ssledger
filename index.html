@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Google Identity Services (for optional direct Google Drive backup & restore) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -113,8 +115,8 @@
     <div class="p-4 border-t border-slate-100">
       <button type="button" onclick="openBackupModal()" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition">
         <span class="flex items-center gap-2 min-w-0">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span class="text-xs font-semibold text-slate-700 truncate">Local • Daily Backup</span>
+          <span id="sidebar-backup-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+          <span id="sidebar-backup-label" class="text-xs font-semibold text-slate-700 truncate">Local • Daily Backup</span>
         </span>
         <span class="text-[11px] font-semibold text-indigo-600 shrink-0">Sync &amp; Backup</span>
       </button>
@@ -141,8 +143,8 @@
       <!-- Mobile Quick Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button type="button" onclick="openBackupModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Sync</span>
+          <span id="mobile-backup-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="mobile-backup-label">Backup</span>
         </button>
         <button type="button" onclick="openTransactionModal('credit')" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -155,6 +157,23 @@
   <!-- ==================== MAIN CONTENT AREA ==================== -->
   <main class="flex-1 lg:pl-72 pb-safe">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
+
+      <!-- Scheduled Cloud Backup Due Reminder Banner -->
+      <div id="cloud-backup-due-banner" class="hidden rounded-2xl p-3.5 sm:px-4 bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+          <div class="min-w-0">
+            <p id="due-banner-title" class="text-xs sm:text-sm font-extrabold text-amber-950">Scheduled Cloud Backup is Due</p>
+            <p id="due-banner-desc" class="text-[11px] sm:text-xs text-amber-800">Tap Backup Now to update your single backup file in Google Drive or your cloud storage.</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+          <button type="button" onclick="runDueCloudBackupNow()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">Backup Now</button>
+          <button type="button" onclick="dismissDueBanner()" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100" title="Remind me later">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
 
       <!-- ==================== VIEW 1: DASHBOARD ==================== -->
       <section id="view-dashboard" class="space-y-5">
@@ -181,22 +200,22 @@
 
         <!-- KPI Summary Grid -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Total Earned</p>
             <p id="kpi-total-earned" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">₹0</p>
             <p id="kpi-earned-sub" class="text-[11px] text-indigo-600 font-medium mt-1">0 entries</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Total Paid</p>
             <p id="kpi-total-paid" class="text-lg sm:text-2xl font-extrabold text-emerald-600 mt-1">₹0</p>
             <p id="kpi-paid-sub" class="text-[11px] text-slate-500 mt-1">₹0 rec'd from dist.</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Net Pending</p>
             <p id="kpi-net-pending" class="text-lg sm:text-2xl font-extrabold text-amber-600 mt-1">₹0</p>
             <p id="kpi-pending-sub" class="text-[11px] text-amber-700 font-medium mt-1">0 customers due</p>
           </div>
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
             <p class="text-xs font-medium text-slate-500">Active Database</p>
             <p id="kpi-customers-count" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1">0</p>
             <p id="kpi-distributors-sub" class="text-[11px] text-slate-500 mt-1">0 distributors • 0 products</p>
@@ -204,7 +223,7 @@
         </div>
 
         <!-- Customer & Pendings Search Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div>
@@ -226,7 +245,7 @@
 
               <!-- Status Filter Pills -->
               <div class="sm:col-span-4 flex rounded-xl bg-slate-100 p-1 gap-1">
-                <button type="button" data-dash-filter="pending" onclick="setDashPendingFilter('pending')" class="dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-900 shadow-2xs transition">Due</button>
+                <button type="button" data-dash-filter="pending" onclick="setDashPendingFilter('pending')" class="dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Due</button>
                 <button type="button" data-dash-filter="advance" onclick="setDashPendingFilter('advance')" class="dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Advance</button>
                 <button type="button" data-dash-filter="all" onclick="setDashPendingFilter('all')" class="dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition">All</button>
                 <button type="button" data-dash-filter="settled" onclick="setDashPendingFilter('settled')" class="dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Settled</button>
@@ -247,7 +266,7 @@
         </div>
 
         <!-- Recent Transactions Card -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
             <div>
               <h3 class="text-base font-bold text-slate-900">Recent Transactions</h3>
@@ -267,7 +286,7 @@
             <p class="text-xs sm:text-sm text-slate-500">Complete history of product sponsorships, payouts &amp; distributor recoveries</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="exportLedgerCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-2xs transition">
+            <button type="button" onclick="exportLedgerCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold shadow-sm transition">
               <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export CSV</span>
             </button>
@@ -283,7 +302,7 @@
         </div>
 
         <!-- Filters Card -->
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             <input id="ledger-search" type="text" oninput="renderLedger()" placeholder="Search customer, product, dist, notes..." class="lg:col-span-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
             <select id="ledger-filter-customer" onchange="renderLedger()" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
@@ -334,7 +353,7 @@
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
           <input id="customer-search" type="text" oninput="renderCustomers()" placeholder="Search by Doctor/Name, Department, Hospital, Branch, Phone, or Product..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
@@ -354,7 +373,7 @@
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
           <input id="distributor-search" type="text" oninput="renderDistributors()" placeholder="Search distributor name, city/area, contact person, or phone..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
@@ -374,7 +393,7 @@
           </button>
         </div>
 
-        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
           <input id="product-search" type="text" oninput="renderProducts()" placeholder="Search products..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
@@ -411,7 +430,7 @@
   </nav>
 
   <!-- ==================== MODAL 1: ADD / EDIT CUSTOMER ==================== -->
-  <div id="modal-customer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-customer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h3 id="modal-customer-title" class="text-lg font-extrabold text-slate-900">Add Customer</h3>
@@ -499,7 +518,7 @@
   </div>
 
   <!-- ==================== MODAL 2: ADD / EDIT DISTRIBUTOR ==================== -->
-  <div id="modal-distributor" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-distributor" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h3 id="modal-distributor-title" class="text-lg font-extrabold text-slate-900">Add Distributor</h3>
@@ -542,7 +561,7 @@
   </div>
 
   <!-- ==================== MODAL 3: LOG SPONSORSHIP / RECORD PAYOUT ==================== -->
-  <div id="modal-transaction" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-transaction" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h3 id="modal-tx-title" class="text-lg font-extrabold text-slate-900">Log Sponsorship</h3>
@@ -554,7 +573,7 @@
       <!-- Mode Switcher Tabs -->
       <div id="tx-tab-bar" class="px-5 pt-3">
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100">
-          <button type="button" id="tx-tab-credit" onclick="setTransactionModalType('credit')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-xs transition">
+          <button type="button" id="tx-tab-credit" onclick="setTransactionModalType('credit')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition">
             Sponsorship (Earned)
           </button>
           <button type="button" id="tx-tab-debit" onclick="setTransactionModalType('debit')" class="py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
@@ -585,7 +604,7 @@
 
         <!-- ==================== SPONSORSHIP (CREDIT) FIELDS ==================== -->
         <div id="tx-credit-fields" class="space-y-4">
-          <!-- Available Advance Balance Banner (Shown when customer holds Advance for Future Orders) -->
+          <!-- Available Advance Balance Banner -->
           <div id="tx-credit-advance-banner" class="hidden p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-900 flex items-start gap-2.5">
             <svg class="w-4 h-4 text-violet-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             <div class="min-w-0 flex-1">
@@ -660,7 +679,7 @@
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500">Payout Type</label>
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-200/70">
-              <button type="button" id="btn-payout-mode-regular" onclick="setPayoutAdvanceMode(false)" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-2xs transition">
+              <button type="button" id="btn-payout-mode-regular" onclick="setPayoutAdvanceMode(false)" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition">
                 Regular Payout
               </button>
               <button type="button" id="btn-payout-mode-advance" onclick="setPayoutAdvanceMode(true)" class="py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
@@ -729,22 +748,25 @@
           </div>
 
           <!-- Money Received from Distributor Option -->
-          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70 space-y-2.5">
             <label class="flex items-center gap-2.5 cursor-pointer select-none">
               <input id="tx-payout-from-dist" type="checkbox" onchange="togglePayoutDistributorFields()" class="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" />
-              <span class="text-xs sm:text-sm font-bold text-slate-800">Money received from Distributor?</span>
+              <div>
+                <span class="block text-xs font-bold text-slate-900">Money received from Distributor?</span>
+                <span class="block text-[11px] text-slate-600">Track sponsorship amount collected directly from a distributor</span>
+              </div>
             </label>
 
-            <div id="tx-payout-dist-details" class="hidden space-y-2.5 pt-2 border-t border-slate-200/80">
-              <div class="flex items-center justify-between">
-                <label class="text-xs font-semibold text-slate-700">Received From Distributor *</label>
+            <div id="tx-payout-dist-details" class="hidden pt-2 border-t border-indigo-200/70 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-slate-700">Distributor *</label>
                 <button type="button" onclick="toggleQuickAddDistributor('payout')" class="text-xs font-semibold text-indigo-600 hover:underline">+ Quick Add</button>
               </div>
-              <select id="tx-payout-distributor" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+              <select id="tx-payout-distributor" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-medium focus:border-indigo-500 focus:outline-none">
                 <option value="">Select Distributor...</option>
               </select>
 
-              <!-- Inline Quick Add Distributor for Payout -->
+              <!-- Inline Quick Add Distributor (Payout) -->
               <div id="quick-add-dist-payout" class="hidden p-3 rounded-xl bg-white border border-indigo-200 space-y-2">
                 <p class="text-[11px] font-bold text-indigo-700">New Distributor</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -758,16 +780,17 @@
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Distributor Receipt / Reference No.</label>
-                <input id="tx-payout-dist-ref" type="text" placeholder="e.g. UTR / Voucher / Receipt #" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none" />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Distributor Receipt / Reference</label>
+                <input id="tx-payout-dist-ref" type="text" placeholder="e.g. UTR / Cheque No / Credit Note #" class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm focus:border-indigo-500 focus:outline-none" />
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Common Remarks -->
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Remarks / Notes</label>
-          <input id="tx-remarks" type="text" placeholder="Optional invoice number, batch, or notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="tx-remarks" type="text" placeholder="Optional invoice no., return reason, or payment note..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
@@ -779,7 +802,7 @@
   </div>
 
   <!-- ==================== MODAL 4: ADD / EDIT PRODUCT ==================== -->
-  <div id="modal-product" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-product" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h3 id="modal-product-title" class="text-lg font-extrabold text-slate-900">Add Product</h3>
@@ -788,16 +811,16 @@
         </button>
       </div>
 
-      <form onsubmit="handleSaveProduct(event)" class="p-5 space-y-4">
+      <form onsubmit="handleSaveProduct(event)" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
         <input type="hidden" id="prod-id" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name *</label>
-          <input id="prod-name" type="text" required placeholder="e.g. OrthoCare Gold 50kg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="prod-name" type="text" required placeholder="e.g. Calcium Citrate 500mg / Implant Kit" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Default Unit Type</label>
-            <select id="prod-unit" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+            <select id="prod-unit" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:border-indigo-500 focus:outline-none">
               <option value="Bag">Per Bag</option>
               <option value="Unit">Per Unit</option>
             </select>
@@ -807,6 +830,7 @@
             <input id="prod-rate" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:border-indigo-500 focus:outline-none" />
           </div>
         </div>
+
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button type="button" onclick="closeModal('modal-product')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Product</button>
@@ -816,7 +840,7 @@
   </div>
 
   <!-- ==================== MODAL 5: COMPANY PROFILE & LOGO ==================== -->
-  <div id="modal-company" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+  <div id="modal-company" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <h3 class="text-lg font-extrabold text-slate-900">Company Profile &amp; Logo</h3>
@@ -825,10 +849,12 @@
         </button>
       </div>
 
-      <form onsubmit="handleSaveCompanyProfile(event)" class="p-5 space-y-4 overflow-y-auto custom-scroll">
+      <form onsubmit="handleSaveCompanyProfile(event)" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
         <!-- Live Preview -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-          <div id="company-preview-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xl shrink-0 overflow-hidden">₹</div>
+          <div id="company-preview-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0 overflow-hidden">
+            ₹
+          </div>
           <div class="min-w-0">
             <p id="company-preview-name" class="text-sm font-extrabold text-slate-900 truncate">SponsorLedger</p>
             <p id="company-preview-tagline" class="text-xs text-slate-500 truncate">Local ₹ Ledger</p>
@@ -836,26 +862,22 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Company / Brand Name</label>
-          <input id="company-name-input" type="text" oninput="updateCompanyPreview()" placeholder="SponsorLedger" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Company / App Name</label>
+          <input id="company-name-input" type="text" oninput="updateCompanyPreview()" placeholder="e.g. MedCore Pharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline / Subtitle</label>
-          <input id="company-tagline-input" type="text" oninput="updateCompanyPreview()" placeholder="Local ₹ Ledger" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="company-tagline-input" type="text" oninput="updateCompanyPreview()" placeholder="e.g. Sponsorship Ledger (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div class="space-y-2">
-          <label class="block text-xs font-semibold text-slate-700">Upload Logo Image</label>
-          <div class="flex items-center gap-2">
-            <label class="flex-1 cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold border border-indigo-200/80 transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Choose Image File</span>
-              <input id="company-logo-file" type="file" accept="image/*" onchange="handleCompanyLogoFile(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="clearCompanyLogoDraft()" class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">Reset</button>
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-700">Company Logo</label>
+            <button type="button" onclick="clearCompanyLogoDraft()" class="text-[11px] font-semibold text-rose-600 hover:underline">Remove Logo</button>
           </div>
-          <input id="company-logo-url-input" type="url" oninput="onCompanyLogoUrlInput(this.value)" placeholder="Or paste logo image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="company-logo-file" type="file" accept="image/*" onchange="handleCompanyLogoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
+          <input id="company-logo-url-input" type="url" oninput="onCompanyLogoUrlInput(this.value)" placeholder="Or paste image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
@@ -866,13 +888,13 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: DEVICE SYNC & DAILY BACKUP CENTER ==================== -->
-  <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
+  <!-- ==================== MODAL 6: CLOUD BACKUP, GOOGLE DRIVE & DEVICE SYNC ==================== -->
+  <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Laptop ↔ Mobile Sync &amp; Backups</h3>
-          <p class="text-xs text-slate-500">100% private device storage, two-way sync &amp; automatic daily backups</p>
+          <h3 class="text-lg font-extrabold text-slate-900">Sync &amp; Cloud Backup Center</h3>
+          <p class="text-xs text-slate-500">Single-file backup to Google Drive / cloud storage &amp; Daily/Weekly auto-backup</p>
         </div>
         <button type="button" onclick="closeModal('modal-backup')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -882,86 +904,224 @@
       <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
         <!-- Local Storage Status Card -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-slate-600">Storage Mode:</span>
-            <span class="font-bold text-emerald-700">100% Local Device (No Cloud)</span>
+            <span class="font-bold text-emerald-700">Local Device + Cloud Backup</span>
           </div>
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span class="font-semibold text-slate-600">Saved Records:</span>
             <span id="backup-record-counts" class="font-semibold text-slate-800">0 Customers • 0 Dist • 0 Entries</span>
           </div>
           <p id="backup-last-time" class="text-[11px] text-slate-500 pt-1">Automatic daily local snapshots active (keeps last 30 days).</p>
         </div>
 
-        <!-- Laptop <-> Mobile Sync Section -->
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+        <!-- 1. AUTOMATIC CLOUD BACKUP SCHEDULE (DAILY / WEEKLY) -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-emerald-950">Automatic Backup Schedule</h4>
+              <p class="text-[11px] text-emerald-800 mt-0.5">Choose Daily or Weekly automatic backup to Google Drive / linked cloud file</p>
+            </div>
+            <span id="backup-schedule-status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">Daily</span>
+          </div>
+
+          <!-- Schedule Selector -->
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/90 border border-emerald-200/70">
+            <button type="button" id="backup-schedule-btn-off" onclick="setCloudSchedule('off')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Off</button>
+            <button type="button" id="backup-schedule-btn-daily" onclick="setCloudSchedule('daily')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">Daily</button>
+            <button type="button" id="backup-schedule-btn-weekly" onclick="setCloudSchedule('weekly')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Weekly</button>
+          </div>
+
+          <!-- Weekly Day Selector -->
+          <div id="backup-weekly-day-row" class="hidden">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label for="backup-weekly-day-select" class="font-semibold text-emerald-900">Weekly Backup Day:</label>
+              <select id="backup-weekly-day-select" onchange="setCloudWeeklyDay(this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+                <option value="0">Sunday</option>
+                <option value="1">Monday</option>
+                <option value="2">Tuesday</option>
+                <option value="3">Wednesday</option>
+                <option value="4">Thursday</option>
+                <option value="5">Friday</option>
+                <option value="6">Saturday</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px] text-emerald-900">
+            <p id="backup-last-cloud-label">Last Cloud Backup: <strong>Never</strong></p>
+            <p id="backup-next-run-label" class="sm:text-right">Next Backup: <strong>Due Today</strong></p>
+          </div>
+
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/80 border border-emerald-200/60 cursor-pointer">
+            <div>
+              <p class="text-xs font-bold text-slate-800">Auto-Download Fallback JSON</p>
+              <p class="text-[10px] text-slate-500">Downloads single file on schedule if Google Drive API isn't connected</p>
+            </div>
+            <input id="toggle-auto-download" type="checkbox" onchange="toggleAutoDownloadSetting(this.checked)" class="w-4 h-4 rounded text-emerald-600 shrink-0" />
+          </label>
+        </div>
+
+        <!-- 2. SINGLE-FILE BACKUP TO GOOGLE DRIVE OR PREFERRED CLOUD STORAGE -->
+        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
           <div>
-            <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">Sync Between Laptop &amp; Mobile</h4>
-            <p class="text-[11px] text-indigo-800 mt-0.5">Send a sync file via WhatsApp / Nearby Share / AirDrop / Drive, or copy-paste a sync code. Importing smartly merges both devices without losing entries.</p>
+            <h4 class="text-xs sm:text-sm font-extrabold text-sky-950">Single-File Backup to Cloud Storage</h4>
+            <p class="text-[11px] text-sky-800 mt-0.5">Save all Customers, Distributors, Products &amp; Ledger in one file to Google Drive, OneDrive, iCloud, or Dropbox.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-sky-900 mb-1">Preferred Cloud Storage</label>
+              <select id="preferred-cloud-select" onchange="onPreferredCloudChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500">
+                <option value="gdrive">Google Drive</option>
+                <option value="onedrive">Microsoft OneDrive</option>
+                <option value="icloud">Apple iCloud Drive</option>
+                <option value="dropbox">Dropbox</option>
+                <option value="custom">Other / Custom Cloud</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-sky-900 mb-1">Backup File Name</label>
+              <input id="single-file-name-input" type="text" oninput="onSingleFileNameInput(this.value)" placeholder="SponsorLedger_Master_Backup.json" class="w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500" />
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2 cursor-pointer select-none">
+            <input id="toggle-single-file-overwrite" type="checkbox" onchange="toggleSingleFileOverwrite(this.checked)" class="w-4 h-4 rounded text-sky-600" />
+            <span class="text-[11px] font-medium text-sky-950">Maintain one master file (<strong id="single-file-name-preview">SponsorLedger_Master_Backup.json</strong>) instead of dated copies</span>
+          </label>
+
+          <!-- Optional Custom Folder Link -->
+          <div class="flex items-center gap-2">
+            <input id="custom-cloud-url-input" type="url" oninput="onCustomCloudUrlInput(this.value)" placeholder="Optional: Paste your Google Drive / Cloud folder link (https://...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500" />
+            <button type="button" id="open-cloud-folder-btn" onclick="openPreferredCloudFolder()" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold shrink-0 transition">Open</button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="shareSyncPacketToDevice()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              <span>Send Sync File</span>
+            <button type="button" onclick="saveSingleFileToCloudStorage()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="12 12 12 17"/><polyline points="9.5 14.5 12 12 14.5 14.5"/></svg>
+              <span>Backup Single File to Cloud</span>
             </button>
-            <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-semibold shadow-2xs transition">
+            <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold shadow-sm transition">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Import &amp; Merge File</span>
+              <span>Restore / Merge Single File</span>
             </button>
           </div>
 
-          <!-- Quick Copy/Paste Sync Code -->
-          <div class="pt-2 border-t border-indigo-200/70 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold text-indigo-900">Quick Text Sync (WhatsApp Web / Notes)</span>
+          <!-- Desktop Linked Cloud-Synced File (Chrome/Edge) -->
+          <div id="linked-cloud-file-box" class="hidden pt-2 border-t border-sky-200/70 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span id="linked-cloud-file-status" class="font-medium text-sky-900">Desktop tip: Link a file inside your Google Drive / OneDrive folder for automatic silent writes.</span>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="copySyncCodeToClipboard()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[11px] font-semibold">Copy Sync Code</button>
-                <button type="button" onclick="togglePasteSyncCodeBox()" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-semibold">Paste Code</button>
-              </div>
-            </div>
-
-            <div id="paste-sync-code-box" class="hidden space-y-2 pt-1">
-              <textarea id="paste-sync-code-input" rows="3" placeholder="Paste the SLSYNC1:... code copied from your laptop or mobile here..." class="w-full p-2.5 rounded-xl bg-white border border-indigo-200 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
-              <div class="flex justify-end gap-2">
-                <button type="button" onclick="togglePasteSyncCodeBox(false)" class="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white">Cancel</button>
-                <button type="button" onclick="importSyncCodeFromInput()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Merge Sync Data</button>
+                <button type="button" id="btn-link-local-cloud-file" onclick="linkLocalCloudBackupFile()" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold">Link Cloud File</button>
+                <button type="button" id="btn-unlink-cloud-file" onclick="unlinkLocalCloudBackupFile()" class="hidden px-2 py-1 rounded-lg bg-white text-rose-600 border border-rose-200 font-semibold">Unlink</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Automatic Daily Local Snapshots -->
+        <!-- 3. DIRECT GOOGLE DRIVE AUTO-BACKUP (OPTIONAL OAUTH 2.0 API v3) -->
+        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">Direct Google Drive Cloud Auto-Backup</h4>
+              <p class="text-[11px] text-indigo-800 mt-0.5">Automatically uploads &amp; updates a single backup file inside your <strong>SponsorLedger Backups</strong> Drive folder</p>
+            </div>
+            <span id="gdrive-status-badge" class="px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-bold shrink-0">Not Linked</span>
+          </div>
+
+          <!-- Account & File Info -->
+          <div id="gdrive-connected-info" class="hidden p-2.5 rounded-xl bg-white border border-indigo-200/80 text-[11px] space-y-1">
+            <p class="text-slate-700">Google Account: <strong id="gdrive-account-label" class="text-slate-900">Connected</strong></p>
+            <p id="gdrive-file-info" class="text-slate-500 truncate">Folder: SponsorLedger Backups</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: true })" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
+              <span>Backup to Google Drive Now</span>
+            </button>
+            <button type="button" onclick="listGoogleDriveBackups()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shadow-sm transition">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <span>Restore from Google Drive</span>
+            </button>
+          </div>
+
+          <!-- Drive Backup Files List -->
+          <div id="gdrive-file-list" class="hidden space-y-1.5 max-h-36 overflow-y-auto custom-scroll pr-0.5"></div>
+
+          <!-- Collapsible Google OAuth Setup -->
+          <details id="gdrive-setup-details" class="rounded-xl bg-white/80 border border-indigo-200/70 p-2.5 text-xs">
+            <summary class="font-bold text-indigo-900 cursor-pointer select-none">Google Drive Connection Settings (One-Time Setup)</summary>
+            <div class="pt-2.5 space-y-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID</label>
+                <input id="gdrive-client-id-input" type="text" oninput="onGoogleClientIdInput(this.value)" placeholder="1234567890-abc.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono focus:bg-white focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="gdrive-connect-btn" onclick="connectGoogleDrive(true)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Connect Google Drive</button>
+                <button type="button" id="gdrive-disconnect-btn" onclick="disconnectGoogleDrive()" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Disconnect</button>
+                <button type="button" onclick="copyAppOriginUrl()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">Copy App Origin URL</button>
+              </div>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                Uses the secure <code>drive.file</code> scope (only accesses backup files created by this app). Add your hosted site origin under <strong>Authorized JavaScript origins</strong> in Google Cloud Console. Works on HTTPS sites like GitHub Pages or Netlify.
+              </p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 4. LAPTOP <-> MOBILE DIRECT SYNC -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div>
+            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Quick Sync Between Laptop &amp; Mobile</h4>
+            <p class="text-[11px] text-slate-500 mt-0.5">Send via WhatsApp / Nearby Share / AirDrop or copy-paste a sync code to smartly merge both devices.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="shareSyncPacketToDevice()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              <span>Send Sync File</span>
+            </button>
+            <button type="button" onclick="copySyncCodeToClipboard()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition">Copy Sync Code</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-500 font-medium">Have a sync code from your other device?</span>
+            <button type="button" onclick="togglePasteSyncCodeBox()" class="font-bold text-indigo-600 hover:underline">Paste Code</button>
+          </div>
+
+          <div id="paste-sync-code-box" class="hidden space-y-2 pt-1">
+            <textarea id="paste-sync-code-input" rows="3" placeholder="Paste the SLSYNC1:... code copied from your laptop or mobile here..." class="w-full p-2.5 rounded-xl bg-white border border-indigo-200 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="togglePasteSyncCodeBox(false)" class="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white">Cancel</button>
+              <button type="button" onclick="importSyncCodeFromInput()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Merge Sync Data</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. AUTOMATIC DAILY LOCAL SNAPSHOTS -->
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Automatic Daily Local Snapshots (30 Days)</h4>
-            <button type="button" onclick="createManualLocalSnapshot()" class="text-xs font-semibold text-indigo-600 hover:underline">+ Save Snapshot Now</button>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Local Device Snapshots (Last 30 Days)</h4>
+            <button type="button" onclick="createManualLocalSnapshot()" class="text-xs font-semibold text-indigo-600 hover:underline">+ Save Snapshot</button>
           </div>
-          <div id="local-snapshots-list" class="space-y-2 max-h-40 overflow-y-auto custom-scroll pr-0.5">
+          <div id="local-snapshots-list" class="space-y-2 max-h-36 overflow-y-auto custom-scroll pr-0.5">
             <p class="text-xs text-slate-500 py-2">Snapshots are saved automatically each day you use the app.</p>
           </div>
         </div>
 
-        <!-- JSON Backup File Export / Import -->
-        <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <button type="button" onclick="triggerManualBackupDownload(false)" class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+        <!-- 6. DIRECT LOCAL DOWNLOAD -->
+        <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" onclick="triggerManualBackupDownload(false)" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Download JSON Backup</span>
+            <span>Download JSON Copy</span>
           </button>
-          <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs sm:text-sm font-semibold shadow-2xs transition">
+          <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
             <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Restore JSON File</span>
+            <span>Import JSON File</span>
           </button>
           <input id="restore-file-input" type="file" accept=".json,application/json" onchange="handleRestoreFileSelect(event)" class="hidden" />
         </div>
-
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80 cursor-pointer">
-          <div>
-            <p class="text-xs font-bold text-slate-800">Daily Auto-Download JSON Backup</p>
-            <p class="text-[11px] text-slate-500">Automatically downloads a dated JSON file once per day</p>
-          </div>
-          <input id="toggle-auto-download" type="checkbox" onchange="toggleAutoDownloadSetting(this.checked)" class="w-4 h-4 rounded text-indigo-600" />
-        </label>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
           <button type="button" onclick="openCompanyModal(); closeModal('modal-backup');" class="text-xs font-semibold text-indigo-600 hover:underline">Edit Company Logo</button>
@@ -972,7 +1132,7 @@
   </div>
 
   <!-- ==================== MODAL 7: CONFIRMATION DIALOG ==================== -->
-  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-5 space-y-4 animate-sheet">
       <h3 id="confirm-title" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
       <p id="confirm-message" class="text-xs sm:text-sm text-slate-600">Are you sure?</p>
@@ -984,7 +1144,7 @@
   </div>
 
   <!-- ==================== DRAWER 1: CUSTOMER DETAIL ==================== -->
-  <div id="drawer-customer" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+  <div id="drawer-customer" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex justify-end">
     <div class="bg-white w-full sm:max-w-xl h-full flex flex-col shadow-2xl animate-sheet">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -1000,7 +1160,7 @@
   </div>
 
   <!-- ==================== DRAWER 2: DISTRIBUTOR DETAIL ==================== -->
-  <div id="drawer-distributor" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+  <div id="drawer-distributor" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex justify-end">
     <div class="bg-white w-full sm:max-w-xl h-full flex flex-col shadow-2xl animate-sheet">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -1015,7 +1175,7 @@
     </div>
   </div>
 
-  <!-- ==================== APPLICATION SCRIPT (100% LOCAL STORAGE + DEVICE SYNC) ==================== -->
+  <!-- ==================== APPLICATION SCRIPT (100% LOCAL STORAGE + CLOUD BACKUP + DEVICE SYNC) ==================== -->
   <script>
     const LOCAL_DATA_KEY = 'sponsor_ledger_local_db_v4';
     const LEGACY_CACHE_KEY = 'sponsor_ledger_cache_v3';
@@ -1024,32 +1184,74 @@
     const DIRECT_DISTRIBUTOR_ID = '__direct__';
     const DIRECT_DISTRIBUTOR_LABEL = 'Direct / Not Specified';
 
+    // Cloud Backup & Google Drive API Constants
+    const HANDLES_DB_NAME = 'sponsor_ledger_handles_db';
+    const HANDLES_STORE = 'handles';
+    const LINKED_FILE_KEY = 'cloud_backup_file';
+    const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+    const GOOGLE_DRIVE_FOLDER_NAME = 'SponsorLedger Backups';
+    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const CLOUD_PROVIDER_INFO = {
+      gdrive: { label: 'Google Drive', url: 'https://drive.google.com/drive/my-drive' },
+      onedrive: { label: 'OneDrive', url: 'https://onedrive.live.com/' },
+      icloud: { label: 'iCloud Drive', url: 'https://www.icloud.com/iclouddrive/' },
+      dropbox: { label: 'Dropbox', url: 'https://www.dropbox.com/home' },
+      custom: { label: 'Custom Cloud Storage', url: '' }
+    };
+
+    // Transient runtime handles/tokens (never persisted to localStorage)
+    let gDriveAccessToken = '';
+    let gDriveTokenExpiresAt = 0;
+    let gDriveTokenClient = null;
+    let activeTokenResolve = null;
+    let activeTokenReject = null;
+    let gDriveBackupFiles = [];
+    let linkedCloudFileHandle = null;
+    let dueBannerDismissedThisSession = false;
+    let scheduledBackupTimer = null;
+    let isCloudBackupRunning = false;
+
+    // Application State
     let state = {
       activeTab: 'dashboard',
-      dashPendingFilter: 'pending',
       customers: [],
       distributors: [],
       products: [],
       transactions: [],
-      dailySnapshots: [],
+      dashPendingFilter: 'pending',
+      activeDrawerCustomerId: null,
+      activeDrawerDistributorId: null,
       companyProfile: {
         name: 'SponsorLedger',
         tagline: 'Local ₹ Ledger',
         logoData: ''
       },
       draftCompanyLogoData: '',
-      activeDrawerCustomerId: null,
-      activeDrawerDistributorId: null,
+      dailySnapshots: [],
       backupPrefs: {
         autoDownloadDaily: false,
         lastAutoDownloadDate: '',
-        lastSnapshotAt: ''
+        lastSnapshotAt: '',
+        cloudSchedule: 'daily', // 'off' | 'daily' | 'weekly'
+        weeklyDay: 0, // 0 = Sunday ... 6 = Saturday
+        preferredCloud: 'gdrive', // 'gdrive' | 'onedrive' | 'icloud' | 'dropbox' | 'custom'
+        customCloudUrl: '',
+        useSingleFileOverwrite: true,
+        singleFileName: 'SponsorLedger_Master_Backup.json',
+        googleClientId: '',
+        googleAccountEmail: '',
+        driveFolderId: '',
+        driveFileId: '',
+        driveFileName: '',
+        lastCloudBackupAt: '',
+        lastCloudBackupMethod: '',
+        linkedCloudFileName: ''
       }
     };
 
-    // ==================== FORMATTING & HELPERS ====================
-    function formatINR(amount) {
-      const num = Number(amount) || 0;
+    // ==================== FORMATTING & HELPER UTILITIES ====================
+    function formatINR(value) {
+      const num = Number(value) || 0;
       const isNeg = num < 0;
       const abs = Math.abs(num);
       const formatted = abs.toLocaleString('en-IN', {
@@ -1141,7 +1343,7 @@
       return [];
     }
 
-    function getCustomerMetrics(customerId) {
+    function getCustomerMetrics(customerId, settlementMap = null) {
       let earned = 0;
       let returnedAmount = 0;
       let paid = 0;
@@ -1149,6 +1351,7 @@
       let sponsorshipCount = 0;
       let returnCount = 0;
       let payoutCount = 0;
+
       state.transactions.forEach(tx => {
         if (tx.customerId !== customerId) return;
         const amt = Number(tx.amount) || 0;
@@ -1168,14 +1371,37 @@
           }
         }
       });
+
+      earned = Math.round(earned * 100) / 100;
+      returnedAmount = Math.round(returnedAmount * 100) / 100;
+      paid = Math.round(paid * 100) / 100;
+      advanceGiven = Math.round(advanceGiven * 100) / 100;
       const pending = Math.round((earned - paid) * 100) / 100;
+
+      let advanceBalance = 0;
+      if (advanceGiven > 0.005) {
+        const sMap = settlementMap || getSponsorshipSettlementMap();
+        const advMap = sMap._advanceUsageMap;
+        if (advMap) {
+          state.transactions.forEach(tx => {
+            if (tx.customerId === customerId && tx.type === 'debit' && tx.isAdvance) {
+              const usage = advMap.get(tx.id);
+              if (usage && usage.remaining > 0.005) {
+                advanceBalance += usage.remaining;
+              }
+            }
+          });
+        }
+        advanceBalance = Math.round(advanceBalance * 100) / 100;
+      }
+
       return {
-        earned: Math.round(earned * 100) / 100,
-        returnedAmount: Math.round(returnedAmount * 100) / 100,
-        paid: Math.round(paid * 100) / 100,
-        advanceGiven: Math.round(advanceGiven * 100) / 100,
+        earned,
+        returnedAmount,
+        paid,
+        advanceGiven,
+        advanceBalance,
         pending,
-        advanceBalance: pending < -0.005 ? Math.abs(pending) : 0,
         sponsorshipCount,
         returnCount,
         payoutCount
@@ -1437,12 +1663,7 @@
     }
 
     function maybeAutoDownloadDailyJSON() {
-      if (!state.backupPrefs.autoDownloadDaily) return;
-      const today = getTodayISO();
-      if (state.backupPrefs.lastAutoDownloadDate === today) return;
-      state.backupPrefs.lastAutoDownloadDate = today;
-      saveBackupPrefs();
-      triggerManualBackupDownload(true);
+      scheduleCloudBackupCheck('save');
     }
 
     function upsertLocalRecord(colName, docId, payload, triggerAutoDownload = true) {
@@ -1465,6 +1686,7 @@
       populateFilterDropdowns();
       renderCompanyBranding();
       renderAllViews();
+      updateBackupStatusIndicators();
       renderBackupModal();
       if (state.activeDrawerCustomerId) openCustomerDrawer(state.activeDrawerCustomerId, true);
       if (state.activeDrawerDistributorId) openDistributorDrawer(state.activeDrawerDistributorId, true);
@@ -2124,10 +2346,10 @@
       const advBtn = document.getElementById('btn-payout-mode-advance');
       if (regBtn && advBtn) {
         regBtn.className = !isAdvance
-          ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-2xs transition'
+          ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-sm transition'
           : 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
         advBtn.className = isAdvance
-          ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-2xs transition'
+          ? 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm transition'
           : 'py-2 px-2.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
       }
 
@@ -2173,10 +2395,10 @@
       const tabDebit = document.getElementById('tx-tab-debit');
       if (tabCredit && tabDebit) {
         tabCredit.className = isCredit
-          ? 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-2xs transition'
+          ? 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 shadow-sm transition'
           : 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
         tabDebit.className = !isCredit
-          ? 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-2xs transition'
+          ? 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-emerald-700 shadow-sm transition'
           : 'py-2 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
       }
 
@@ -2744,8 +2966,8 @@
       document.querySelectorAll('.dash-filter-btn').forEach(btn => {
         const active = btn.getAttribute('data-dash-filter') === mode;
         btn.className = active
-          ? 'dash-filter-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-2xs transition'
-          : 'dash-filter-btn flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+          ? 'dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-white text-slate-900 shadow-sm transition'
+          : 'dash-filter-btn flex-1 py-1.5 px-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
       });
       renderDashboard();
     }
@@ -2775,10 +2997,11 @@
         }
       });
 
+      const settlementMap = getSponsorshipSettlementMap();
       const netPending = Math.round((totalEarned - totalPaid) * 100) / 100;
       const custSummaries = state.customers.map(c => ({
         customer: c,
-        metrics: getCustomerMetrics(c.id)
+        metrics: getCustomerMetrics(c.id, settlementMap)
       }));
       const customersWithDue = custSummaries.filter(x => x.metrics.pending > 0.005).length;
       const totalAdvanceHeld = custSummaries.reduce((acc, x) => acc + x.metrics.advanceBalance, 0);
@@ -2890,7 +3113,6 @@
       if (topRecent.length === 0) {
         recentEl.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500">No transactions recorded yet. Tap <strong>Log Sponsorship</strong> to record your first entry.</div>`;
       } else {
-        const settlementMap = getSponsorshipSettlementMap();
         recentEl.innerHTML = topRecent.map(tx => renderCompactTransactionRow(tx, settlementMap)).join('');
       }
     }
@@ -3084,7 +3306,7 @@
         }).join('');
 
         return `
-          <div class="bg-white rounded-2xl p-4 border ${isReturn ? 'border-rose-200/80' : 'border-slate-200/80'} shadow-2xs space-y-3">
+          <div class="bg-white rounded-2xl p-4 border ${isReturn ? 'border-rose-200/80' : 'border-slate-200/80'} shadow-sm space-y-3">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
@@ -3131,7 +3353,7 @@
       }).filter(Boolean);
 
       return `
-        <div class="bg-white rounded-2xl p-4 border ${isAdvance ? 'border-violet-200/80' : 'border-emerald-200/70'} shadow-2xs space-y-2.5">
+        <div class="bg-white rounded-2xl p-4 border ${isAdvance ? 'border-violet-200/80' : 'border-emerald-200/70'} shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-1.5">
@@ -3209,8 +3431,9 @@
         return;
       }
 
+      const settlementMap = getSponsorshipSettlementMap();
       grid.innerHTML = filtered.map(c => {
-        const metrics = getCustomerMetrics(c.id);
+        const metrics = getCustomerMetrics(c.id, settlementMap);
         const sub = [c.department, getCustomerOrgBranchLabel(c)].filter(Boolean).join(' • ');
         const prefDist = c.preferredDistributorId ? getDistributorNameById(c.preferredDistributorId) : '';
         const mappedBadges = (c.mappedProducts || []).map(mp =>
@@ -3218,7 +3441,7 @@
         ).join('');
 
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
             <div onclick="openCustomerDrawer('${c.id}')" class="cursor-pointer space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -3260,8 +3483,8 @@
       if (!cust) return;
       state.activeDrawerCustomerId = customerId;
 
-      const metrics = getCustomerMetrics(customerId);
       const settlementMap = getSponsorshipSettlementMap();
+      const metrics = getCustomerMetrics(customerId, settlementMap);
       const sub = [cust.department, getCustomerOrgBranchLabel(cust), cust.phone].filter(Boolean).join(' • ');
 
       document.getElementById('drawer-cust-name').textContent = getCustomerFullName(cust);
@@ -3372,7 +3595,7 @@
       grid.innerHTML = filtered.map(d => {
         const m = getDistributorMetrics(d.id);
         return `
-          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex flex-col justify-between gap-3">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex flex-col justify-between gap-3">
             <div onclick="openDistributorDrawer('${d.id}')" class="cursor-pointer space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
@@ -3473,7 +3696,7 @@
       }
 
       grid.innerHTML = filtered.map(p => `
-        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm flex items-center justify-between gap-3">
           <div class="min-w-0">
             <h3 class="text-sm sm:text-base font-extrabold text-slate-900 truncate">${escapeHTML(p.name)}</h3>
             <p class="text-xs text-slate-500 mt-0.5">Default: <strong class="text-indigo-700">${formatINR(p.defaultRate || 0)}</strong> per ${escapeHTML(p.defaultUnit || 'Bag')}</p>
@@ -3486,7 +3709,7 @@
       `).join('');
     }
 
-    // ==================== CSV EXPORT, LAPTOP <-> MOBILE SYNC & DAILY BACKUP ====================
+    // ==================== CSV EXPORT, CLOUD BACKUP, GOOGLE DRIVE & DEVICE SYNC ====================
     function buildExportPayload(kind = 'backup') {
       return {
         app: 'SponsorLedger',
@@ -3597,6 +3820,201 @@
       openModal('modal-backup');
     }
 
+    function sanitizeBackupFilename(raw) {
+      let clean = String(raw || '').trim().replace(/[\/\\:*?"<>|]/g, '_');
+      if (!clean) clean = 'SponsorLedger_Master_Backup.json';
+      if (!clean.toLowerCase().endsWith('.json')) clean += '.json';
+      return clean;
+    }
+
+    function getBackupFilename() {
+      if (state.backupPrefs.useSingleFileOverwrite !== false) {
+        return sanitizeBackupFilename(state.backupPrefs.singleFileName);
+      }
+      return `SponsorLedger_Backup_${getTodayISO()}.json`;
+    }
+
+    function getTotalRecordsCount() {
+      return state.customers.length + state.distributors.length + state.products.length + state.transactions.length;
+    }
+
+    function getScheduleAnchorDate(schedule = state.backupPrefs.cloudSchedule, weeklyDay = state.backupPrefs.weeklyDay) {
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      if (schedule === 'daily') return todayStart;
+      if (schedule === 'weekly') {
+        const targetDay = Number(weeklyDay) || 0;
+        const diff = (todayStart.getDay() - targetDay + 7) % 7;
+        const anchor = new Date(todayStart);
+        anchor.setDate(anchor.getDate() - diff);
+        return anchor;
+      }
+      return null;
+    }
+
+    function isCloudBackupDue() {
+      const schedule = state.backupPrefs.cloudSchedule || 'daily';
+      if (schedule === 'off') return false;
+      if (getTotalRecordsCount() === 0) return false;
+      if (!state.backupPrefs.lastCloudBackupAt) return true;
+      const anchor = getScheduleAnchorDate(schedule, state.backupPrefs.weeklyDay);
+      if (!anchor) return false;
+      const lastMs = new Date(state.backupPrefs.lastCloudBackupAt).getTime();
+      if (isNaN(lastMs)) return true;
+      return lastMs < anchor.getTime();
+    }
+
+    function getNextScheduledBackupLabel() {
+      const schedule = state.backupPrefs.cloudSchedule || 'daily';
+      if (schedule === 'off') return 'Off';
+      if (isCloudBackupDue()) return 'Due Now';
+      const now = new Date();
+      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+      if (schedule === 'daily') {
+        const tomorrow = new Date(todayStart);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        return `Tomorrow (${tomorrow.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})`;
+      }
+      const targetDay = Number(state.backupPrefs.weeklyDay) || 0;
+      let daysAhead = (targetDay - todayStart.getDay() + 7) % 7;
+      if (daysAhead === 0) daysAhead = 7;
+      const nextDate = new Date(todayStart);
+      nextDate.setDate(nextDate.getDate() + daysAhead);
+      return nextDate.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function hasValidGoogleToken() {
+      return Boolean(gDriveAccessToken && Date.now() < gDriveTokenExpiresAt);
+    }
+
+    function updateBackupStatusIndicators() {
+      const schedule = state.backupPrefs.cloudSchedule || 'daily';
+      const due = isCloudBackupDue();
+      const sDot = document.getElementById('sidebar-backup-dot');
+      const sLbl = document.getElementById('sidebar-backup-label');
+      const mDot = document.getElementById('mobile-backup-dot');
+      const mLbl = document.getElementById('mobile-backup-label');
+
+      const dotClass = due ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500';
+      if (sDot) sDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`;
+      if (mDot) mDot.className = `w-2 h-2 rounded-full ${dotClass}`;
+
+      if (sLbl) {
+        if (due) sLbl.textContent = `${schedule === 'weekly' ? 'Weekly' : 'Daily'} Backup Due`;
+        else if (hasValidGoogleToken()) sLbl.textContent = 'Google Drive Synced';
+        else if (schedule === 'weekly') sLbl.textContent = 'Local • Weekly Backup';
+        else if (schedule === 'daily') sLbl.textContent = 'Local • Daily Backup';
+        else sLbl.textContent = 'Local Storage Only';
+      }
+      if (mLbl) {
+        mLbl.textContent = due ? 'Due' : 'Backup';
+      }
+
+      const banner = document.getElementById('cloud-backup-due-banner');
+      if (banner) {
+        const showBanner = due && !dueBannerDismissedThisSession;
+        banner.classList.toggle('hidden', !showBanner);
+        if (showBanner) {
+          const titleEl = document.getElementById('due-banner-title');
+          const descEl = document.getElementById('due-banner-desc');
+          const freqLabel = schedule === 'weekly' ? 'Weekly' : 'Daily';
+          const cloudLabel = CLOUD_PROVIDER_INFO[state.backupPrefs.preferredCloud]?.label || 'Cloud Storage';
+          if (titleEl) titleEl.textContent = `${freqLabel} Cloud Backup is Due`;
+          if (descEl) {
+            descEl.textContent = state.backupPrefs.googleClientId
+              ? 'Tap Backup Now to upload your updated single backup file to Google Drive.'
+              : state.backupPrefs.linkedCloudFileName
+                ? `Tap Backup Now to update "${state.backupPrefs.linkedCloudFileName}" in your cloud folder.`
+                : `Tap Backup Now to save your single backup file to ${cloudLabel}.`;
+          }
+        }
+      }
+    }
+
+    function dismissDueBanner() {
+      dueBannerDismissedThisSession = true;
+      updateBackupStatusIndicators();
+    }
+
+    function setCloudSchedule(mode) {
+      if (!['off', 'daily', 'weekly'].includes(mode)) return;
+      state.backupPrefs.cloudSchedule = mode;
+      dueBannerDismissedThisSession = false;
+      saveBackupPrefs();
+      updateBackupStatusIndicators();
+      renderBackupModal();
+      showToast(
+        mode === 'off'
+          ? 'Automatic cloud backup schedule turned off.'
+          : `Automatic ${mode} cloud backup enabled.`
+      );
+    }
+
+    function setCloudWeeklyDay(dayStr) {
+      const day = Math.min(6, Math.max(0, parseInt(dayStr, 10) || 0));
+      state.backupPrefs.weeklyDay = day;
+      dueBannerDismissedThisSession = false;
+      saveBackupPrefs();
+      updateBackupStatusIndicators();
+      renderBackupModal();
+      showToast(`Weekly backup scheduled for every ${DAY_NAMES[day]}.`);
+    }
+
+    function onPreferredCloudChange(val) {
+      state.backupPrefs.preferredCloud = CLOUD_PROVIDER_INFO[val] ? val : 'gdrive';
+      saveBackupPrefs();
+      updateBackupStatusIndicators();
+    }
+
+    function onCustomCloudUrlInput(val) {
+      state.backupPrefs.customCloudUrl = (val || '').trim();
+      saveBackupPrefs();
+    }
+
+    function toggleSingleFileOverwrite(checked) {
+      state.backupPrefs.useSingleFileOverwrite = Boolean(checked);
+      saveBackupPrefs();
+      const preview = document.getElementById('single-file-name-preview');
+      if (preview) preview.textContent = sanitizeBackupFilename(state.backupPrefs.singleFileName);
+      showToast(checked ? 'Single master backup file mode enabled.' : 'Dated backup copies enabled.');
+    }
+
+    function onSingleFileNameInput(val) {
+      state.backupPrefs.singleFileName = val || '';
+      saveBackupPrefs();
+      const preview = document.getElementById('single-file-name-preview');
+      if (preview) preview.textContent = sanitizeBackupFilename(val);
+    }
+
+    function onGoogleClientIdInput(val) {
+      state.backupPrefs.googleClientId = (val || '').trim();
+      saveBackupPrefs();
+    }
+
+    function openPreferredCloudFolder() {
+      const custom = (state.backupPrefs.customCloudUrl || '').trim();
+      if (custom && /^https?:\/\//i.test(custom)) {
+        window.open(custom, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      const provider = state.backupPrefs.preferredCloud || 'gdrive';
+      const defaultUrl = CLOUD_PROVIDER_INFO[provider]?.url || '';
+      if (defaultUrl) {
+        window.open(defaultUrl, '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('Paste your cloud storage folder URL (https://...) first.', 'warning');
+      }
+    }
+
+    function recordCloudBackupSuccess(methodLabel) {
+      state.backupPrefs.lastCloudBackupAt = new Date().toISOString();
+      state.backupPrefs.lastCloudBackupMethod = methodLabel;
+      dueBannerDismissedThisSession = false;
+      saveBackupPrefs();
+      updateBackupStatusIndicators();
+      renderBackupModal();
+    }
+
     function renderBackupModal() {
       const cntEl = document.getElementById('backup-record-counts');
       const lastEl = document.getElementById('backup-last-time');
@@ -3607,11 +4025,701 @@
       }
       if (lastEl) {
         lastEl.textContent = state.backupPrefs.lastSnapshotAt
-          ? `Last Daily Snapshot: ${formatDateTimeShort(state.backupPrefs.lastSnapshotAt)} (keeps last 30 days)`
+          ? `Last Daily Local Snapshot: ${formatDateTimeShort(state.backupPrefs.lastSnapshotAt)} (keeps last 30 days)`
           : 'Automatic daily local snapshots active (keeps last 30 days).';
       }
       if (togEl) togEl.checked = Boolean(state.backupPrefs.autoDownloadDaily);
+
+      // Schedule UI
+      const schedule = state.backupPrefs.cloudSchedule || 'daily';
+      ['off', 'daily', 'weekly'].forEach(mode => {
+        const btn = document.getElementById(`backup-schedule-btn-${mode}`);
+        if (!btn) return;
+        btn.className = mode === schedule
+          ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
+          : 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      });
+      const weeklyRow = document.getElementById('backup-weekly-day-row');
+      if (weeklyRow) weeklyRow.classList.toggle('hidden', schedule !== 'weekly');
+      const weeklySel = document.getElementById('backup-weekly-day-select');
+      if (weeklySel) weeklySel.value = String(state.backupPrefs.weeklyDay || 0);
+
+      const schedBadge = document.getElementById('backup-schedule-status-badge');
+      if (schedBadge) {
+        if (isCloudBackupDue()) {
+          schedBadge.textContent = 'Due Now';
+          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0';
+        } else if (schedule === 'off') {
+          schedBadge.textContent = 'Off';
+          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0';
+        } else {
+          schedBadge.textContent = schedule === 'weekly' ? `Weekly (${DAY_NAMES[state.backupPrefs.weeklyDay || 0].slice(0, 3)})` : 'Daily';
+          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0';
+        }
+      }
+
+      const lastCloudEl = document.getElementById('backup-last-cloud-label');
+      if (lastCloudEl) {
+        if (state.backupPrefs.lastCloudBackupAt) {
+          const method = state.backupPrefs.lastCloudBackupMethod ? ` (${escapeHTML(state.backupPrefs.lastCloudBackupMethod)})` : '';
+          lastCloudEl.innerHTML = `Last Cloud: <strong>${escapeHTML(formatDateTimeShort(state.backupPrefs.lastCloudBackupAt))}</strong>${method}`;
+        } else {
+          lastCloudEl.innerHTML = `Last Cloud Backup: <strong>Never</strong>`;
+        }
+      }
+      const nextRunEl = document.getElementById('backup-next-run-label');
+      if (nextRunEl) {
+        nextRunEl.innerHTML = `Next Backup: <strong>${escapeHTML(getNextScheduledBackupLabel())}</strong>`;
+      }
+
+      // Preferred Cloud Storage UI
+      const cloudSel = document.getElementById('preferred-cloud-select');
+      if (cloudSel && document.activeElement !== cloudSel) cloudSel.value = state.backupPrefs.preferredCloud || 'gdrive';
+      const customUrlInp = document.getElementById('custom-cloud-url-input');
+      if (customUrlInp && document.activeElement !== customUrlInp) customUrlInp.value = state.backupPrefs.customCloudUrl || '';
+      const fileInp = document.getElementById('single-file-name-input');
+      if (fileInp && document.activeElement !== fileInp) fileInp.value = state.backupPrefs.singleFileName || 'SponsorLedger_Master_Backup.json';
+      const overwriteCb = document.getElementById('toggle-single-file-overwrite');
+      if (overwriteCb) overwriteCb.checked = state.backupPrefs.useSingleFileOverwrite !== false;
+      const previewEl = document.getElementById('single-file-name-preview');
+      if (previewEl) previewEl.textContent = sanitizeBackupFilename(state.backupPrefs.singleFileName);
+
+      // Desktop Linked Cloud File UI
+      const linkedBox = document.getElementById('linked-cloud-file-box');
+      if (linkedBox) {
+        const supportsPicker = 'showSaveFilePicker' in window;
+        linkedBox.classList.toggle('hidden', !supportsPicker);
+        const linkedStatus = document.getElementById('linked-cloud-file-status');
+        const linkBtn = document.getElementById('btn-link-local-cloud-file');
+        const unlinkBtn = document.getElementById('btn-unlink-cloud-file');
+        if (linkedCloudFileHandle || state.backupPrefs.linkedCloudFileName) {
+          const fname = linkedCloudFileHandle?.name || state.backupPrefs.linkedCloudFileName;
+          if (linkedStatus) linkedStatus.innerHTML = `Linked cloud file: <strong>${escapeHTML(fname)}</strong>`;
+          if (linkBtn) linkBtn.textContent = 'Change File';
+          if (unlinkBtn) unlinkBtn.classList.remove('hidden');
+        } else {
+          if (linkedStatus) linkedStatus.textContent = 'Desktop tip: Link a file inside your Google Drive / OneDrive folder for automatic silent writes.';
+          if (linkBtn) linkBtn.textContent = 'Link Cloud File';
+          if (unlinkBtn) unlinkBtn.classList.add('hidden');
+        }
+      }
+
+      // Google Drive Direct API UI
+      const gClientInp = document.getElementById('gdrive-client-id-input');
+      if (gClientInp && document.activeElement !== gClientInp) gClientInp.value = state.backupPrefs.googleClientId || '';
+      const gBadge = document.getElementById('gdrive-status-badge');
+      const gInfo = document.getElementById('gdrive-connected-info');
+      const gAcct = document.getElementById('gdrive-account-label');
+      const gFile = document.getElementById('gdrive-file-info');
+      const gConnBtn = document.getElementById('gdrive-connect-btn');
+      const gDiscBtn = document.getElementById('gdrive-disconnect-btn');
+
+      const tokenOk = hasValidGoogleToken();
+      const hasClient = Boolean((state.backupPrefs.googleClientId || '').trim());
+      if (gBadge) {
+        if (tokenOk) {
+          gBadge.textContent = 'Connected';
+          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0';
+        } else if (state.backupPrefs.googleAccountEmail && hasClient) {
+          gBadge.textContent = 'Tap to Reconnect';
+          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0';
+        } else {
+          gBadge.textContent = 'Not Linked';
+          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-bold shrink-0';
+        }
+      }
+      if (gInfo) {
+        gInfo.classList.toggle('hidden', !(tokenOk || state.backupPrefs.googleAccountEmail));
+      }
+      if (gAcct) gAcct.textContent = state.backupPrefs.googleAccountEmail || (tokenOk ? 'Google Account Active' : 'Not Connected');
+      if (gFile) {
+        gFile.textContent = state.backupPrefs.driveFileName
+          ? `Single File: ${GOOGLE_DRIVE_FOLDER_NAME} / ${state.backupPrefs.driveFileName}`
+          : `Folder: ${GOOGLE_DRIVE_FOLDER_NAME}`;
+      }
+      if (gConnBtn) gConnBtn.textContent = tokenOk ? 'Switch Account' : (state.backupPrefs.googleAccountEmail ? 'Reconnect Drive' : 'Connect Google Drive');
+      if (gDiscBtn) gDiscBtn.classList.toggle('hidden', !(tokenOk || state.backupPrefs.googleAccountEmail));
+
       renderLocalSnapshotsList();
+    }
+
+    // ==================== INDEXEDDB FILE HANDLE PERSISTENCE (DESKTOP CLOUD FOLDER LINK) ====================
+    function openHandlesDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
+        const req = indexedDB.open(HANDLES_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(HANDLES_STORE)) {
+            db.createObjectStore(HANDLES_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutHandle(handle) {
+      const db = await openHandlesDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLES_STORE, 'readwrite');
+        tx.objectStore(HANDLES_STORE).put(handle, LINKED_FILE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGetHandle() {
+      const db = await openHandlesDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLES_STORE, 'readonly');
+        const req = tx.objectStore(HANDLES_STORE).get(LINKED_FILE_KEY);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbDeleteHandle() {
+      const db = await openHandlesDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(HANDLES_STORE, 'readwrite');
+        tx.objectStore(HANDLES_STORE).delete(LINKED_FILE_KEY);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function loadSavedCloudFileHandle() {
+      if (!('showSaveFilePicker' in window)) return;
+      try {
+        const handle = await idbGetHandle();
+        if (handle) {
+          linkedCloudFileHandle = handle;
+          state.backupPrefs.linkedCloudFileName = handle.name || state.backupPrefs.linkedCloudFileName;
+          updateBackupStatusIndicators();
+        }
+      } catch (err) {
+        console.warn('Could not load saved file handle:', err);
+      }
+    }
+
+    async function writeToLinkedCloudFile({ silent = false, requestPermission = false } = {}) {
+      if (!linkedCloudFileHandle) return false;
+      try {
+        const opts = { mode: 'readwrite' };
+        let perm = await linkedCloudFileHandle.queryPermission(opts);
+        if (perm !== 'granted' && requestPermission) {
+          perm = await linkedCloudFileHandle.requestPermission(opts);
+        }
+        if (perm !== 'granted') return false;
+
+        const payload = JSON.stringify(buildExportPayload('linked_cloud_file'), null, 2);
+        const writable = await linkedCloudFileHandle.createWritable();
+        await writable.write(payload);
+        await writable.close();
+
+        recordCloudBackupSuccess(`Cloud File: ${linkedCloudFileHandle.name}`);
+        if (!silent) showToast(`Updated single backup file "${linkedCloudFileHandle.name}".`);
+        return true;
+      } catch (err) {
+        console.warn('Linked cloud file write failed:', err);
+        if (!silent) showToast(`Could not write linked file: ${err.message || 'Permission denied'}`, 'error');
+        return false;
+      }
+    }
+
+    async function linkLocalCloudBackupFile() {
+      if (!('showSaveFilePicker' in window)) {
+        showToast('Your browser does not support linking a file—use "Backup Single File to Cloud".', 'warning');
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: getBackupFilename(),
+          types: [{
+            description: 'SponsorLedger JSON Backup',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        linkedCloudFileHandle = handle;
+        state.backupPrefs.linkedCloudFileName = handle.name;
+        saveBackupPrefs();
+        await idbPutHandle(handle);
+        await writeToLinkedCloudFile({ silent: false, requestPermission: true });
+        renderBackupModal();
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.error('Link file error:', err);
+        showToast('Could not link file. Try saving inside your Google Drive or OneDrive folder.', 'error');
+      }
+    }
+
+    async function unlinkLocalCloudBackupFile() {
+      linkedCloudFileHandle = null;
+      state.backupPrefs.linkedCloudFileName = '';
+      saveBackupPrefs();
+      try { await idbDeleteHandle(); } catch (_) {}
+      renderBackupModal();
+      updateBackupStatusIndicators();
+      showToast('Unlinked local cloud-synced file.');
+    }
+
+    // ==================== SINGLE-FILE BACKUP TO GOOGLE DRIVE / CLOUD STORAGE ====================
+    async function saveSingleFileToCloudStorage() {
+      const filename = getBackupFilename();
+      const jsonStr = JSON.stringify(buildExportPayload('single_file_cloud_backup'), null, 2);
+      const cloudLabel = CLOUD_PROVIDER_INFO[state.backupPrefs.preferredCloud]?.label || 'Cloud Storage';
+
+      if (linkedCloudFileHandle) {
+        const wrote = await writeToLinkedCloudFile({ silent: false, requestPermission: true });
+        if (wrote) return;
+      }
+
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        try {
+          const file = new File([jsonStr], filename, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'SponsorLedger Single Backup',
+              text: `Save this single backup file (${filename}) to ${cloudLabel}.`,
+              files: [file]
+            });
+            recordCloudBackupSuccess(`${cloudLabel} Share`);
+            showToast(`Shared "${filename}"—choose ${cloudLabel} to complete backup.`);
+            return;
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (!isMobile && 'showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: filename,
+            types: [{
+              description: 'SponsorLedger JSON Backup',
+              accept: { 'application/json': ['.json'] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+          if (state.backupPrefs.useSingleFileOverwrite !== false) {
+            linkedCloudFileHandle = handle;
+            state.backupPrefs.linkedCloudFileName = handle.name;
+            try { await idbPutHandle(handle); } catch (_) {}
+          }
+          recordCloudBackupSuccess(`Cloud File: ${handle.name}`);
+          showToast(`Saved single backup "${handle.name}" successfully.`);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      triggerManualBackupDownload(true, filename);
+      recordCloudBackupSuccess(`${cloudLabel} Download`);
+      showToast(`Downloaded "${filename}". Tap "Open" to upload it into ${cloudLabel}.`);
+    }
+
+    // ==================== DIRECT GOOGLE DRIVE API v3 AUTO-BACKUP ====================
+    function requestGoogleAccessToken(promptMode = '') {
+      return new Promise((resolve, reject) => {
+        const clientId = (state.backupPrefs.googleClientId || '').trim();
+        if (!clientId) {
+          return reject(new Error('Enter your Google OAuth Client ID inside Connection Settings first.'));
+        }
+        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+          return reject(new Error('Google Sign-In library is still loading or offline. Check internet and try again.'));
+        }
+        activeTokenResolve = resolve;
+        activeTokenReject = reject;
+
+        if (!gDriveTokenClient || gDriveTokenClient._clientId !== clientId) {
+          gDriveTokenClient = window.google.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: GOOGLE_DRIVE_SCOPE,
+            callback: resp => {
+              if (resp && resp.error) {
+                if (activeTokenReject) activeTokenReject(new Error(resp.error_description || resp.error || 'Google authentication failed.'));
+              } else if (resp && resp.access_token) {
+                gDriveAccessToken = resp.access_token;
+                const expiresSec = Number(resp.expires_in) || 3600;
+                gDriveTokenExpiresAt = Date.now() + Math.max(60, expiresSec - 60) * 1000;
+                if (activeTokenResolve) activeTokenResolve(resp.access_token);
+              } else if (activeTokenReject) {
+                activeTokenReject(new Error('No Google access token returned.'));
+              }
+              activeTokenResolve = null;
+              activeTokenReject = null;
+            },
+            error_callback: err => {
+              const msg = err?.type === 'popup_closed'
+                ? 'Google sign-in popup was closed.'
+                : err?.type === 'popup_failed_to_open'
+                  ? 'Sign-in popup blocked. Allow popups for this site and tap again.'
+                  : (err?.message || 'Google authorization cancelled.');
+              if (activeTokenReject) activeTokenReject(new Error(msg));
+              activeTokenResolve = null;
+              activeTokenReject = null;
+            }
+          });
+          gDriveTokenClient._clientId = clientId;
+        }
+
+        try {
+          gDriveTokenClient.requestAccessToken({ prompt: promptMode });
+        } catch (err) {
+          activeTokenResolve = null;
+          activeTokenReject = null;
+          reject(err);
+        }
+      });
+    }
+
+    async function googleDriveFetch(url, options = {}) {
+      const headers = {
+        Authorization: `Bearer ${gDriveAccessToken}`,
+        ...(options.headers || {})
+      };
+      const res = await fetch(url, { ...options, headers });
+      if (!res.ok) {
+        let errDetail = `Google Drive error (${res.status})`;
+        try {
+          const errJson = await res.json();
+          if (errJson?.error?.message) errDetail = errJson.error.message;
+        } catch (_) {}
+        const err = new Error(errDetail);
+        err.status = res.status;
+        throw err;
+      }
+      return res;
+    }
+
+    async function connectGoogleDrive(interactive = true) {
+      const inp = document.getElementById('gdrive-client-id-input');
+      if (inp && inp.value.trim()) {
+        state.backupPrefs.googleClientId = inp.value.trim();
+        saveBackupPrefs();
+      }
+      if (!state.backupPrefs.googleClientId) {
+        const det = document.getElementById('gdrive-setup-details');
+        if (det) det.open = true;
+        showToast('Paste your Google OAuth 2.0 Web Client ID first.', 'warning');
+        return false;
+      }
+      try {
+        await requestGoogleAccessToken(interactive ? 'select_account' : '');
+        try {
+          const aboutRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
+          const about = await aboutRes.json();
+          state.backupPrefs.googleAccountEmail = about?.user?.emailAddress || about?.user?.displayName || 'Connected';
+        } catch (_) {
+          state.backupPrefs.googleAccountEmail = 'Google Drive Active';
+        }
+        saveBackupPrefs();
+        updateBackupStatusIndicators();
+        renderBackupModal();
+        showToast('Google Drive connected!');
+        if (isCloudBackupDue()) {
+          await uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: false });
+        }
+        return true;
+      } catch (err) {
+        console.error('Google Drive connect error:', err);
+        showToast(err.message || 'Could not connect to Google Drive.', 'error');
+        return false;
+      }
+    }
+
+    function disconnectGoogleDrive() {
+      try {
+        if (gDriveAccessToken && window.google?.accounts?.oauth2?.revoke) {
+          window.google.accounts.oauth2.revoke(gDriveAccessToken, () => {});
+        }
+      } catch (_) {}
+      gDriveAccessToken = '';
+      gDriveTokenExpiresAt = 0;
+      state.backupPrefs.googleAccountEmail = '';
+      saveBackupPrefs();
+      gDriveBackupFiles = [];
+      const listEl = document.getElementById('gdrive-file-list');
+      if (listEl) listEl.classList.add('hidden');
+      updateBackupStatusIndicators();
+      renderBackupModal();
+      showToast('Google Drive disconnected.');
+    }
+
+    async function ensureDriveBackupFolder() {
+      if (state.backupPrefs.driveFolderId) {
+        try {
+          const checkRes = await googleDriveFetch(
+            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(state.backupPrefs.driveFolderId)}?fields=id,trashed`
+          );
+          const meta = await checkRes.json();
+          if (meta && meta.id && !meta.trashed) return meta.id;
+        } catch (_) {}
+      }
+
+      const q = `name = '${GOOGLE_DRIVE_FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
+      const searchRes = await googleDriveFetch(
+        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&spaces=drive`
+      );
+      const searchData = await searchRes.json();
+      if (Array.isArray(searchData.files) && searchData.files.length > 0) {
+        state.backupPrefs.driveFolderId = searchData.files[0].id;
+        saveBackupPrefs();
+        return searchData.files[0].id;
+      }
+
+      const createRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: GOOGLE_DRIVE_FOLDER_NAME,
+          mimeType: 'application/vnd.google-apps.folder'
+        })
+      });
+      const created = await createRes.json();
+      state.backupPrefs.driveFolderId = created.id;
+      saveBackupPrefs();
+      return created.id;
+    }
+
+    function buildDriveMultipartBody(metadataObj, jsonContent, boundary) {
+      return [
+        `--${boundary}`,
+        'Content-Type: application/json; charset=UTF-8',
+        '',
+        JSON.stringify(metadataObj),
+        `--${boundary}`,
+        'Content-Type: application/json',
+        '',
+        jsonContent,
+        `--${boundary}--`
+      ].join('\r\n');
+    }
+
+    async function uploadBackupToGoogleDrive({ silent = false, isAuto = false, requireConnect = true } = {}) {
+      if (isCloudBackupRunning) return false;
+      if (!state.backupPrefs.googleClientId) {
+        if (!silent && !isAuto) {
+          const det = document.getElementById('gdrive-setup-details');
+          if (det) det.open = true;
+          showToast('Add your Google OAuth Client ID first—or use "Backup Single File to Cloud" above.', 'warning');
+        }
+        return false;
+      }
+
+      if (!hasValidGoogleToken()) {
+        if (isAuto || !requireConnect) return false;
+        try {
+          await requestGoogleAccessToken('select_account');
+          if (!state.backupPrefs.googleAccountEmail) {
+            try {
+              const aboutRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
+              const about = await aboutRes.json();
+              state.backupPrefs.googleAccountEmail = about?.user?.emailAddress || about?.user?.displayName || 'Connected';
+            } catch (_) {
+              state.backupPrefs.googleAccountEmail = 'Google Drive Active';
+            }
+            saveBackupPrefs();
+          }
+        } catch (err) {
+          if (!silent) showToast(err.message || 'Google Drive sign-in cancelled.', 'warning');
+          return false;
+        }
+      }
+
+      isCloudBackupRunning = true;
+      try {
+        const folderId = await ensureDriveBackupFolder();
+        const fileName = getBackupFilename();
+        const jsonContent = JSON.stringify(buildExportPayload(isAuto ? 'google_drive_auto_backup' : 'google_drive_manual_backup'), null, 2);
+        const boundary = `sponsor_ledger_boundary_${Date.now()}`;
+        const overwriteSingle = state.backupPrefs.useSingleFileOverwrite !== false;
+        let resultFile = null;
+
+        if (overwriteSingle && state.backupPrefs.driveFileId) {
+          try {
+            const patchMeta = { name: fileName, mimeType: 'application/json' };
+            const body = buildDriveMultipartBody(patchMeta, jsonContent, boundary);
+            const patchRes = await googleDriveFetch(
+              `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(state.backupPrefs.driveFileId)}?uploadType=multipart&fields=id,name,modifiedTime`,
+              {
+                method: 'PATCH',
+                headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+                body
+              }
+            );
+            resultFile = await patchRes.json();
+          } catch (patchErr) {
+            if (patchErr.status !== 404) throw patchErr;
+            state.backupPrefs.driveFileId = '';
+          }
+        }
+
+        if (!resultFile) {
+          const createMeta = { name: fileName, mimeType: 'application/json', parents: [folderId] };
+          const body = buildDriveMultipartBody(createMeta, jsonContent, boundary);
+          const createRes = await googleDriveFetch(
+            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime',
+            {
+              method: 'POST',
+              headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+              body
+            }
+          );
+          resultFile = await createRes.json();
+          if (overwriteSingle && resultFile?.id) {
+            state.backupPrefs.driveFileId = resultFile.id;
+          }
+        }
+
+        state.backupPrefs.driveFileName = resultFile?.name || fileName;
+        recordCloudBackupSuccess('Google Drive');
+        if (!silent) {
+          showToast(isAuto
+            ? `Auto-backed up to Google Drive (${state.backupPrefs.driveFileName}).`
+            : `Uploaded single backup to Google Drive (${state.backupPrefs.driveFileName}).`
+          );
+        }
+        return true;
+      } catch (err) {
+        console.error('Google Drive upload error:', err);
+        if (!silent) showToast(`Google Drive backup failed: ${err.message}`, 'error');
+        return false;
+      } finally {
+        isCloudBackupRunning = false;
+      }
+    }
+
+    async function listGoogleDriveBackups() {
+      if (!state.backupPrefs.googleClientId) {
+        const det = document.getElementById('gdrive-setup-details');
+        if (det) det.open = true;
+        showToast('Connect your Google OAuth Client ID first—or use "Restore / Merge Single File".', 'warning');
+        return;
+      }
+      if (!hasValidGoogleToken()) {
+        const ok = await connectGoogleDrive(true);
+        if (!ok) return;
+      }
+
+      const listEl = document.getElementById('gdrive-file-list');
+      if (listEl) {
+        listEl.classList.remove('hidden');
+        listEl.innerHTML = `<p class="text-[11px] text-indigo-700 py-2">Loading backup files from Google Drive...</p>`;
+      }
+
+      try {
+        const q = `mimeType = 'application/json' and trashed = false and name contains 'SponsorLedger'`;
+        const res = await googleDriveFetch(
+          `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=15&fields=files(id,name,modifiedTime,size)`
+        );
+        const data = await res.json();
+        gDriveBackupFiles = Array.isArray(data.files) ? data.files : [];
+
+        if (!listEl) return;
+        if (gDriveBackupFiles.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-500 py-2">No SponsorLedger backup files found in Google Drive yet.</p>`;
+          return;
+        }
+        listEl.innerHTML = gDriveBackupFiles.map((f, idx) => {
+          const kb = f.size ? `${Math.max(1, Math.round(Number(f.size) / 1024))} KB` : '';
+          return `
+            <div class="p-2 rounded-xl bg-white border border-indigo-200/80 flex items-center justify-between gap-2 text-[11px]">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-800 truncate">${escapeHTML(f.name)}</p>
+                <p class="text-slate-500">${escapeHTML(formatDateTimeShort(f.modifiedTime))}${kb ? ' • ' + kb : ''}</p>
+              </div>
+              <button type="button" onclick="restoreDriveFileByIndex(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shrink-0">Merge</button>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Drive list error:', err);
+        if (listEl) listEl.innerHTML = `<p class="text-[11px] text-rose-600 py-2">${escapeHTML(err.message || 'Could not load Drive files.')}</p>`;
+      }
+    }
+
+    async function restoreDriveFileByIndex(idx) {
+      const file = gDriveBackupFiles[idx];
+      if (!file) return;
+      try {
+        const res = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+        const parsed = await res.json();
+        const cCount = (parsed.customers || []).length;
+        const tCount = (parsed.transactions || []).length;
+        openConfirmDialog(
+          'Merge from Google Drive?',
+          `Merge "${file.name}" (${cCount} Customers, ${tCount} Entries) into this device? Newer edits on both devices are safely preserved.`,
+          () => {
+            mergeIncomingDataset(parsed);
+          }
+        );
+      } catch (err) {
+        console.error('Drive restore error:', err);
+        showToast(`Failed to restore file: ${err.message}`, 'error');
+      }
+    }
+
+    function copyAppOriginUrl() {
+      const origin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(origin).then(() => {
+          showToast(`Copied origin: ${origin}`);
+        }).catch(() => fallbackCopyText(origin));
+      } else {
+        fallbackCopyText(origin);
+      }
+    }
+
+    // ==================== UNIFIED AUTOMATIC SCHEDULED BACKUP RUNNER ====================
+    function scheduleCloudBackupCheck(trigger = 'save') {
+      if (scheduledBackupTimer) clearTimeout(scheduledBackupTimer);
+      scheduledBackupTimer = setTimeout(() => {
+        checkAndRunScheduledCloudBackup({ trigger });
+      }, trigger === 'startup' ? 800 : 1800);
+    }
+
+    async function checkAndRunScheduledCloudBackup({ trigger = 'startup' } = {}) {
+      updateBackupStatusIndicators();
+      if (!isCloudBackupDue()) return false;
+
+      if (hasValidGoogleToken()) {
+        return await uploadBackupToGoogleDrive({ silent: false, isAuto: true, requireConnect: false });
+      }
+
+      if (linkedCloudFileHandle) {
+        const ok = await writeToLinkedCloudFile({ silent: false, requestPermission: false });
+        if (ok) return true;
+      }
+
+      if (trigger === 'save' && state.backupPrefs.autoDownloadDaily) {
+        const filename = getBackupFilename();
+        triggerManualBackupDownload(true, filename);
+        state.backupPrefs.lastAutoDownloadDate = getTodayISO();
+        recordCloudBackupSuccess('Scheduled Auto-Download');
+        showToast(`Scheduled ${state.backupPrefs.cloudSchedule} backup downloaded (${filename}).`);
+        return true;
+      }
+
+      return false;
+    }
+
+    async function runDueCloudBackupNow() {
+      if ((state.backupPrefs.googleClientId || '').trim()) {
+        const ok = await uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: true });
+        if (ok) return;
+      }
+      if (linkedCloudFileHandle) {
+        const ok = await writeToLinkedCloudFile({ silent: false, requestPermission: true });
+        if (ok) return;
+      }
+      await saveSingleFileToCloudStorage();
     }
 
     function renderLocalSnapshotsList() {
@@ -3664,7 +4772,7 @@
     function toggleAutoDownloadSetting(checked) {
       state.backupPrefs.autoDownloadDaily = Boolean(checked);
       saveBackupPrefs();
-      showToast(checked ? 'Daily auto-download JSON backup enabled.' : 'Daily auto-download disabled.');
+      showToast(checked ? 'Scheduled auto-download fallback enabled.' : 'Scheduled auto-download fallback disabled.');
     }
 
     function triggerManualBackupDownload(silent = false, customFilename = '') {
@@ -3673,12 +4781,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = customFilename || `sponsorship_ledger_backup_${getTodayISO()}.json`;
+      a.download = customFilename || getBackupFilename();
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
-      if (!silent) showToast('JSON backup downloaded.');
+      if (!silent) showToast(`JSON backup downloaded (${a.download}).`);
     }
 
     async function shareSyncPacketToDevice() {
@@ -3880,6 +4988,13 @@
     // ==================== BOOTSTRAP APP ====================
     loadLocalDatabase();
     refreshAllUI();
+    loadSavedCloudFileHandle().then(() => {
+      scheduleCloudBackupCheck('startup');
+    });
+    // Check schedule every 30 minutes if app stays open across midnight
+    setInterval(() => {
+      checkAndRunScheduledCloudBackup({ trigger: 'interval' });
+    }, 30 * 60 * 1000);
   </script>
 </body>
 </html>
