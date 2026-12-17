@@ -8,8 +8,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Google Identity Services (for optional direct Google Drive backup & restore) -->
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -106,20 +104,27 @@
         <span>Distributors</span>
       </button>
       <button type="button" data-nav="products" onclick="switchTab('products')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
-        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-        <span>Products Master</span>
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span>Products</span>
       </button>
     </nav>
 
-    <!-- Local Storage & Device Sync Footer -->
-    <div class="p-4 border-t border-slate-100">
-      <button type="button" onclick="openBackupModal()" class="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/80 transition">
+    <!-- Local Device Storage & Single-File Backup/Restore Footer -->
+    <div class="p-4 border-t border-slate-100 space-y-2.5">
+      <button type="button" onclick="openBackupModal()" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200/80 hover:border-indigo-200 text-xs font-semibold transition">
         <span class="flex items-center gap-2 min-w-0">
-          <span id="sidebar-backup-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-          <span id="sidebar-backup-label" class="text-xs font-semibold text-slate-700 truncate">Local • Daily Backup</span>
+          <svg class="w-4 h-4 text-indigo-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="truncate">Backup &amp; Restore</span>
         </span>
-        <span class="text-[11px] font-semibold text-indigo-600 shrink-0">Sync &amp; Backup</span>
+        <span id="sidebar-backup-status" class="text-[10px] font-medium text-slate-400 shrink-0">Single File</span>
       </button>
+      <div class="flex items-center justify-between gap-2 text-xs px-0.5">
+        <span class="flex items-center gap-2 text-slate-500 font-medium min-w-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+          <span class="truncate">Saved on this device</span>
+        </span>
+        <button type="button" onclick="confirmClearAllData()" class="text-[11px] font-semibold text-rose-600 hover:underline shrink-0">Reset</button>
+      </div>
     </div>
   </aside>
 
@@ -142,9 +147,10 @@
 
       <!-- Mobile Quick Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="openBackupModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-[11px] font-semibold">
-          <span id="mobile-backup-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="mobile-backup-label">Backup</span>
+        <button type="button" onclick="openBackupModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 text-xs font-semibold active:scale-95 transition" title="Backup &amp; Restore">
+          <svg class="w-3.5 h-3.5 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="hidden sm:inline">Backup &amp; Restore</span>
+          <span class="sm:hidden">Backup</span>
         </button>
         <button type="button" onclick="openTransactionModal('credit')" class="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -157,23 +163,6 @@
   <!-- ==================== MAIN CONTENT AREA ==================== -->
   <main class="flex-1 lg:pl-72 pb-safe">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-6">
-
-      <!-- Scheduled Cloud Backup Due Reminder Banner -->
-      <div id="cloud-backup-due-banner" class="hidden rounded-2xl p-3.5 sm:px-4 bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-sm">
-        <div class="flex items-start gap-2.5 min-w-0">
-          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-          <div class="min-w-0">
-            <p id="due-banner-title" class="text-xs sm:text-sm font-extrabold text-amber-950">Scheduled Cloud Backup is Due</p>
-            <p id="due-banner-desc" class="text-[11px] sm:text-xs text-amber-800">Tap Backup Now to update your single backup file in Google Drive or your cloud storage.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0 self-end sm:self-auto">
-          <button type="button" onclick="runDueCloudBackupNow()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition">Backup Now</button>
-          <button type="button" onclick="dismissDueBanner()" class="p-1.5 rounded-lg text-amber-700 hover:bg-amber-100" title="Remind me later">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-      </div>
 
       <!-- ==================== VIEW 1: DASHBOARD ==================== -->
       <section id="view-dashboard" class="space-y-5">
@@ -815,11 +804,11 @@
         <input type="hidden" id="prod-id" />
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Product Name *</label>
-          <input id="prod-name" type="text" required placeholder="e.g. Calcium Citrate 500mg / Implant Kit" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="prod-name" type="text" required placeholder="e.g. Ortho Plus 500mg / Cement Bag" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Default Unit Type</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Default Unit</label>
             <select id="prod-unit" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium focus:border-indigo-500 focus:outline-none">
               <option value="Bag">Per Bag</option>
               <option value="Unit">Per Unit</option>
@@ -830,7 +819,6 @@
             <input id="prod-rate" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:border-indigo-500 focus:outline-none" />
           </div>
         </div>
-
         <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
           <button type="button" onclick="closeModal('modal-product')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
           <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Product</button>
@@ -843,18 +831,19 @@
   <div id="modal-company" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h3 class="text-lg font-extrabold text-slate-900">Company Profile &amp; Logo</h3>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Company Profile &amp; Logo</h3>
+          <p class="text-[11px] text-slate-500">Shown in the mobile header and desktop sidebar</p>
+        </div>
         <button type="button" onclick="closeModal('modal-company')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
       <form onsubmit="handleSaveCompanyProfile(event)" class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
-        <!-- Live Preview -->
+        <!-- Live Branding Preview -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-          <div id="company-preview-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0 overflow-hidden">
-            ₹
-          </div>
+          <div id="company-preview-logo" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-extrabold text-xl shadow-sm shrink-0 overflow-hidden">₹</div>
           <div class="min-w-0">
             <p id="company-preview-name" class="text-sm font-extrabold text-slate-900 truncate">SponsorLedger</p>
             <p id="company-preview-tagline" class="text-xs text-slate-500 truncate">Local ₹ Ledger</p>
@@ -862,39 +851,46 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">Company / App Name</label>
-          <input id="company-name-input" type="text" oninput="updateCompanyPreview()" placeholder="e.g. MedCore Pharma" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Company Name *</label>
+          <input id="company-name-input" type="text" required oninput="updateCompanyPreview()" placeholder="e.g. Apex Healthcare Pvt Ltd" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div>
           <label class="block text-xs font-semibold text-slate-700 mb-1">Tagline / Subtitle</label>
-          <input id="company-tagline-input" type="text" oninput="updateCompanyPreview()" placeholder="e.g. Sponsorship Ledger (₹)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="company-tagline-input" type="text" oninput="updateCompanyPreview()" placeholder="e.g. Hyderabad Division" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-semibold text-slate-700">Company Logo</label>
+            <label class="text-xs font-semibold text-slate-700">Upload Logo Image</label>
             <button type="button" onclick="clearCompanyLogoDraft()" class="text-[11px] font-semibold text-rose-600 hover:underline">Remove Logo</button>
           </div>
-          <input id="company-logo-file" type="file" accept="image/*" onchange="handleCompanyLogoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100" />
-          <input id="company-logo-url-input" type="url" oninput="onCompanyLogoUrlInput(this.value)" placeholder="Or paste image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-indigo-500 focus:outline-none" />
+          <input id="company-logo-file" type="file" accept="image/*" onchange="handleCompanyLogoFile(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
-          <button type="button" onclick="closeModal('modal-company')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Branding</button>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Or Paste Logo Image URL</label>
+          <input id="company-logo-url-input" type="url" oninput="onCompanyLogoUrlInput(this.value)" placeholder="https://example.com/logo.png" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
+          <button type="button" onclick="closeModal('modal-company'); confirmClearAllData();" class="text-xs font-semibold text-rose-600 hover:underline">Reset All Data</button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeModal('modal-company')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancel</button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm">Save Branding</button>
+          </div>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- ==================== MODAL 6: CLOUD BACKUP, GOOGLE DRIVE & DEVICE SYNC ==================== -->
+  <!-- ==================== MODAL 6: SINGLE-FILE BACKUP & RESTORE ==================== -->
   <div id="modal-backup" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92dvh] flex flex-col animate-sheet">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div>
-          <h3 class="text-lg font-extrabold text-slate-900">Sync &amp; Cloud Backup Center</h3>
-          <p class="text-xs text-slate-500">Single-file backup to Google Drive / cloud storage &amp; Daily/Weekly auto-backup</p>
+          <h3 class="text-lg font-extrabold text-slate-900">Backup &amp; Restore</h3>
+          <p class="text-[11px] text-slate-500">Save or restore all records using a single backup file</p>
         </div>
         <button type="button" onclick="closeModal('modal-backup')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -902,230 +898,69 @@
       </div>
 
       <div class="flex-1 overflow-y-auto custom-scroll p-5 space-y-4">
-        <!-- Local Storage Status Card -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1.5 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-600">Storage Mode:</span>
-            <span class="font-bold text-emerald-700">Local Device + Cloud Backup</span>
+        <!-- Current Database Record Counts -->
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p id="backup-count-customers" class="text-sm font-extrabold text-slate-900">0</p>
+            <p class="text-[10px] text-slate-500">Customers</p>
           </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-slate-600">Saved Records:</span>
-            <span id="backup-record-counts" class="font-semibold text-slate-800">0 Customers • 0 Dist • 0 Entries</span>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p id="backup-count-distributors" class="text-sm font-extrabold text-slate-900">0</p>
+            <p class="text-[10px] text-slate-500">Distributors</p>
           </div>
-          <p id="backup-last-time" class="text-[11px] text-slate-500 pt-1">Automatic daily local snapshots active (keeps last 30 days).</p>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p id="backup-count-products" class="text-sm font-extrabold text-slate-900">0</p>
+            <p class="text-[10px] text-slate-500">Products</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <p id="backup-count-transactions" class="text-sm font-extrabold text-slate-900">0</p>
+            <p class="text-[10px] text-slate-500">Entries</p>
+          </div>
         </div>
 
-        <!-- 1. AUTOMATIC CLOUD BACKUP SCHEDULE (DAILY / WEEKLY) -->
-        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-3">
+        <!-- Single File Status Card -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2">
           <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-xs sm:text-sm font-extrabold text-emerald-950">Automatic Backup Schedule</h4>
-              <p class="text-[11px] text-emerald-800 mt-0.5">Choose Daily or Weekly automatic backup to Google Drive / linked cloud file</p>
-            </div>
-            <span id="backup-schedule-status-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0">Daily</span>
-          </div>
-
-          <!-- Schedule Selector -->
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-white/90 border border-emerald-200/70">
-            <button type="button" id="backup-schedule-btn-off" onclick="setCloudSchedule('off')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Off</button>
-            <button type="button" id="backup-schedule-btn-daily" onclick="setCloudSchedule('daily')" class="py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition">Daily</button>
-            <button type="button" id="backup-schedule-btn-weekly" onclick="setCloudSchedule('weekly')" class="py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">Weekly</button>
-          </div>
-
-          <!-- Weekly Day Selector -->
-          <div id="backup-weekly-day-row" class="hidden">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <label for="backup-weekly-day-select" class="font-semibold text-emerald-900">Weekly Backup Day:</label>
-              <select id="backup-weekly-day-select" onchange="setCloudWeeklyDay(this.value)" class="px-3 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
-                <option value="0">Sunday</option>
-                <option value="1">Monday</option>
-                <option value="2">Tuesday</option>
-                <option value="3">Wednesday</option>
-                <option value="4">Thursday</option>
-                <option value="5">Friday</option>
-                <option value="6">Saturday</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 text-[11px] text-emerald-900">
-            <p id="backup-last-cloud-label">Last Cloud Backup: <strong>Never</strong></p>
-            <p id="backup-next-run-label" class="sm:text-right">Next Backup: <strong>Due Today</strong></p>
-          </div>
-
-          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/80 border border-emerald-200/60 cursor-pointer">
-            <div>
-              <p class="text-xs font-bold text-slate-800">Auto-Download Fallback JSON</p>
-              <p class="text-[10px] text-slate-500">Downloads single file on schedule if Google Drive API isn't connected</p>
-            </div>
-            <input id="toggle-auto-download" type="checkbox" onchange="toggleAutoDownloadSetting(this.checked)" class="w-4 h-4 rounded text-emerald-600 shrink-0" />
-          </label>
-        </div>
-
-        <!-- 2. SINGLE-FILE BACKUP TO GOOGLE DRIVE OR PREFERRED CLOUD STORAGE -->
-        <div class="p-3.5 rounded-2xl bg-sky-50/70 border border-sky-200/80 space-y-3">
-          <div>
-            <h4 class="text-xs sm:text-sm font-extrabold text-sky-950">Single-File Backup to Cloud Storage</h4>
-            <p class="text-[11px] text-sky-800 mt-0.5">Save all Customers, Distributors, Products &amp; Ledger in one file to Google Drive, OneDrive, iCloud, or Dropbox.</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-sky-900 mb-1">Preferred Cloud Storage</label>
-              <select id="preferred-cloud-select" onchange="onPreferredCloudChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-500">
-                <option value="gdrive">Google Drive</option>
-                <option value="onedrive">Microsoft OneDrive</option>
-                <option value="icloud">Apple iCloud Drive</option>
-                <option value="dropbox">Dropbox</option>
-                <option value="custom">Other / Custom Cloud</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-sky-900 mb-1">Backup File Name</label>
-              <input id="single-file-name-input" type="text" oninput="onSingleFileNameInput(this.value)" placeholder="SponsorLedger_Master_Backup.json" class="w-full px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs font-medium text-slate-800 focus:outline-none focus:border-sky-500" />
-            </div>
-          </div>
-
-          <label class="flex items-center gap-2 cursor-pointer select-none">
-            <input id="toggle-single-file-overwrite" type="checkbox" onchange="toggleSingleFileOverwrite(this.checked)" class="w-4 h-4 rounded text-sky-600" />
-            <span class="text-[11px] font-medium text-sky-950">Maintain one master file (<strong id="single-file-name-preview">SponsorLedger_Master_Backup.json</strong>) instead of dated copies</span>
-          </label>
-
-          <!-- Optional Custom Folder Link -->
-          <div class="flex items-center gap-2">
-            <input id="custom-cloud-url-input" type="url" oninput="onCustomCloudUrlInput(this.value)" placeholder="Optional: Paste your Google Drive / Cloud folder link (https://...)" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-sky-200 text-xs focus:outline-none focus:border-sky-500" />
-            <button type="button" id="open-cloud-folder-btn" onclick="openPreferredCloudFolder()" class="px-3 py-2 rounded-xl bg-white hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold shrink-0 transition">Open</button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="saveSingleFileToCloudStorage()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="12 12 12 17"/><polyline points="9.5 14.5 12 12 14.5 14.5"/></svg>
-              <span>Backup Single File to Cloud</span>
-            </button>
-            <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-sky-50 text-sky-900 border border-sky-200 text-xs font-bold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Restore / Merge Single File</span>
-            </button>
-          </div>
-
-          <!-- Desktop Linked Cloud-Synced File (Chrome/Edge) -->
-          <div id="linked-cloud-file-box" class="hidden pt-2 border-t border-sky-200/70 space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-              <span id="linked-cloud-file-status" class="font-medium text-sky-900">Desktop tip: Link a file inside your Google Drive / OneDrive folder for automatic silent writes.</span>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="btn-link-local-cloud-file" onclick="linkLocalCloudBackupFile()" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-800 text-white font-semibold">Link Cloud File</button>
-                <button type="button" id="btn-unlink-cloud-file" onclick="unlinkLocalCloudBackupFile()" class="hidden px-2 py-1 rounded-lg bg-white text-rose-600 border border-rose-200 font-semibold">Unlink</button>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="min-w-0">
+                <p id="backup-file-name" class="text-xs sm:text-sm font-bold text-slate-900 truncate">SponsorLedger_Backup.json</p>
+                <p id="backup-last-time" class="text-[11px] text-slate-600 truncate">Last backup: Not backed up yet</p>
               </div>
             </div>
+            <button type="button" id="btn-change-backup-file" onclick="saveSingleFileBackup(true)" class="hidden text-[11px] font-semibold text-indigo-700 hover:underline shrink-0">Change File</button>
           </div>
+          <p id="backup-file-mode-hint" class="text-[11px] text-indigo-800/90 leading-relaxed">
+            Saves everything into a single file directly to the location or app you select, or locally on this device.
+          </p>
         </div>
 
-        <!-- 3. DIRECT GOOGLE DRIVE AUTO-BACKUP (OPTIONAL OAUTH 2.0 API v3) -->
-        <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <h4 class="text-xs sm:text-sm font-extrabold text-indigo-950">Direct Google Drive Cloud Auto-Backup</h4>
-              <p class="text-[11px] text-indigo-800 mt-0.5">Automatically uploads &amp; updates a single backup file inside your <strong>SponsorLedger Backups</strong> Drive folder</p>
-            </div>
-            <span id="gdrive-status-badge" class="px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-bold shrink-0">Not Linked</span>
-          </div>
-
-          <!-- Account & File Info -->
-          <div id="gdrive-connected-info" class="hidden p-2.5 rounded-xl bg-white border border-indigo-200/80 text-[11px] space-y-1">
-            <p class="text-slate-700">Google Account: <strong id="gdrive-account-label" class="text-slate-900">Connected</strong></p>
-            <p id="gdrive-file-info" class="text-slate-500 truncate">Folder: SponsorLedger Backups</p>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" onclick="uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: true })" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg>
-              <span>Backup to Google Drive Now</span>
-            </button>
-            <button type="button" onclick="listGoogleDriveBackups()" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 text-xs font-bold shadow-sm transition">
-              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              <span>Restore from Google Drive</span>
-            </button>
-          </div>
-
-          <!-- Drive Backup Files List -->
-          <div id="gdrive-file-list" class="hidden space-y-1.5 max-h-36 overflow-y-auto custom-scroll pr-0.5"></div>
-
-          <!-- Collapsible Google OAuth Setup -->
-          <details id="gdrive-setup-details" class="rounded-xl bg-white/80 border border-indigo-200/70 p-2.5 text-xs">
-            <summary class="font-bold text-indigo-900 cursor-pointer select-none">Google Drive Connection Settings (One-Time Setup)</summary>
-            <div class="pt-2.5 space-y-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID</label>
-                <input id="gdrive-client-id-input" type="text" oninput="onGoogleClientIdInput(this.value)" placeholder="1234567890-abc.apps.googleusercontent.com" class="w-full px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono focus:bg-white focus:outline-none focus:border-indigo-500" />
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="gdrive-connect-btn" onclick="connectGoogleDrive(true)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Connect Google Drive</button>
-                <button type="button" id="gdrive-disconnect-btn" onclick="disconnectGoogleDrive()" class="hidden px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">Disconnect</button>
-                <button type="button" onclick="copyAppOriginUrl()" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-semibold">Copy App Origin URL</button>
-              </div>
-              <p class="text-[11px] text-slate-500 leading-relaxed">
-                Uses the secure <code>drive.file</code> scope (only accesses backup files created by this app). Add your hosted site origin under <strong>Authorized JavaScript origins</strong> in Google Cloud Console. Works on HTTPS sites like GitHub Pages or Netlify.
-              </p>
-            </div>
-          </details>
-        </div>
-
-        <!-- 4. LAPTOP <-> MOBILE DIRECT SYNC -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-          <div>
-            <h4 class="text-xs sm:text-sm font-extrabold text-slate-900">Quick Sync Between Laptop &amp; Mobile</h4>
-            <p class="text-[11px] text-slate-500 mt-0.5">Send via WhatsApp / Nearby Share / AirDrop or copy-paste a sync code to smartly merge both devices.</p>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="shareSyncPacketToDevice()" class="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition">
-              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              <span>Send Sync File</span>
-            </button>
-            <button type="button" onclick="copySyncCodeToClipboard()" class="py-2 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-semibold transition">Copy Sync Code</button>
-          </div>
-
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-slate-500 font-medium">Have a sync code from your other device?</span>
-            <button type="button" onclick="togglePasteSyncCodeBox()" class="font-bold text-indigo-600 hover:underline">Paste Code</button>
-          </div>
-
-          <div id="paste-sync-code-box" class="hidden space-y-2 pt-1">
-            <textarea id="paste-sync-code-input" rows="3" placeholder="Paste the SLSYNC1:... code copied from your laptop or mobile here..." class="w-full p-2.5 rounded-xl bg-white border border-indigo-200 text-xs font-mono focus:outline-none focus:border-indigo-500"></textarea>
-            <div class="flex justify-end gap-2">
-              <button type="button" onclick="togglePasteSyncCodeBox(false)" class="px-3 py-1.5 rounded-lg text-xs text-slate-600 hover:bg-white">Cancel</button>
-              <button type="button" onclick="importSyncCodeFromInput()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Merge Sync Data</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 5. AUTOMATIC DAILY LOCAL SNAPSHOTS -->
+        <!-- Primary Save Backup Action -->
         <div class="space-y-2">
-          <div class="flex items-center justify-between">
-            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Local Device Snapshots (Last 30 Days)</h4>
-            <button type="button" onclick="createManualLocalSnapshot()" class="text-xs font-semibold text-indigo-600 hover:underline">+ Save Snapshot</button>
-          </div>
-          <div id="local-snapshots-list" class="space-y-2 max-h-36 overflow-y-auto custom-scroll pr-0.5">
-            <p class="text-xs text-slate-500 py-2">Snapshots are saved automatically each day you use the app.</p>
+          <button type="button" id="btn-backup-now" onclick="saveSingleFileBackup(false)" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            <span id="btn-backup-now-label">Backup Now</span>
+          </button>
+          <div class="text-center">
+            <button type="button" onclick="downloadLocalBackupFile()" class="text-[11px] font-semibold text-slate-500 hover:text-indigo-600 hover:underline transition">
+              Download local copy instead
+            </button>
           </div>
         </div>
 
-        <!-- 6. DIRECT LOCAL DOWNLOAD -->
-        <div class="pt-2 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <button type="button" onclick="triggerManualBackupDownload(false)" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Download JSON Copy</span>
-          </button>
-          <button type="button" onclick="document.getElementById('restore-file-input').click()" class="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <span>Import JSON File</span>
-          </button>
-          <input id="restore-file-input" type="file" accept=".json,application/json" onchange="handleRestoreFileSelect(event)" class="hidden" />
-        </div>
-
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-          <button type="button" onclick="openCompanyModal(); closeModal('modal-backup');" class="text-xs font-semibold text-indigo-600 hover:underline">Edit Company Logo</button>
-          <button type="button" onclick="confirmClearAllData()" class="text-xs font-semibold text-rose-600 hover:underline">Reset All Data</button>
+        <!-- Restore from Single Backup File -->
+        <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
+          <div>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900">Restore from Backup</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5">Select your saved <strong>SponsorLedger_Backup.json</strong> file from your device or app storage.</p>
+          </div>
+          <input id="backup-restore-file" type="file" accept=".json,application/json,text/plain" onchange="handleRestoreBackupFile(event)" class="sr-only" />
+          <label for="backup-restore-file" role="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>Restore from Backup File</span>
+          </label>
         </div>
       </div>
     </div>
@@ -1175,41 +1010,17 @@
     </div>
   </div>
 
-  <!-- ==================== APPLICATION SCRIPT (100% LOCAL STORAGE + CLOUD BACKUP + DEVICE SYNC) ==================== -->
+  <!-- ==================== APPLICATION SCRIPT (LOCAL DEVICE STORAGE ONLY) ==================== -->
   <script>
     const LOCAL_DATA_KEY = 'sponsor_ledger_local_db_v4';
     const LEGACY_CACHE_KEY = 'sponsor_ledger_cache_v3';
-    const DAILY_SNAPSHOTS_KEY = 'sponsor_ledger_daily_snapshots_v4';
-    const BACKUP_SETTINGS_KEY = 'sponsor_ledger_backup_prefs_v4';
+    const BACKUP_META_KEY = 'sponsor_ledger_backup_meta_v1';
+    const DEFAULT_BACKUP_FILENAME = 'SponsorLedger_Backup.json';
+    const BACKUP_HANDLE_DB = 'sponsor_ledger_handle_db_v1';
+    const BACKUP_HANDLE_STORE = 'handles';
+    const BACKUP_HANDLE_KEY = 'single_backup_file';
     const DIRECT_DISTRIBUTOR_ID = '__direct__';
     const DIRECT_DISTRIBUTOR_LABEL = 'Direct / Not Specified';
-
-    // Cloud Backup & Google Drive API Constants
-    const HANDLES_DB_NAME = 'sponsor_ledger_handles_db';
-    const HANDLES_STORE = 'handles';
-    const LINKED_FILE_KEY = 'cloud_backup_file';
-    const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
-    const GOOGLE_DRIVE_FOLDER_NAME = 'SponsorLedger Backups';
-    const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-    const CLOUD_PROVIDER_INFO = {
-      gdrive: { label: 'Google Drive', url: 'https://drive.google.com/drive/my-drive' },
-      onedrive: { label: 'OneDrive', url: 'https://onedrive.live.com/' },
-      icloud: { label: 'iCloud Drive', url: 'https://www.icloud.com/iclouddrive/' },
-      dropbox: { label: 'Dropbox', url: 'https://www.dropbox.com/home' },
-      custom: { label: 'Custom Cloud Storage', url: '' }
-    };
-
-    // Transient runtime handles/tokens (never persisted to localStorage)
-    let gDriveAccessToken = '';
-    let gDriveTokenExpiresAt = 0;
-    let gDriveTokenClient = null;
-    let activeTokenResolve = null;
-    let activeTokenReject = null;
-    let gDriveBackupFiles = [];
-    let linkedCloudFileHandle = null;
-    let dueBannerDismissedThisSession = false;
-    let scheduledBackupTimer = null;
-    let isCloudBackupRunning = false;
 
     // Application State
     let state = {
@@ -1227,26 +1038,11 @@
         logoData: ''
       },
       draftCompanyLogoData: '',
-      dailySnapshots: [],
-      backupPrefs: {
-        autoDownloadDaily: false,
-        lastAutoDownloadDate: '',
-        lastSnapshotAt: '',
-        cloudSchedule: 'daily', // 'off' | 'daily' | 'weekly'
-        weeklyDay: 0, // 0 = Sunday ... 6 = Saturday
-        preferredCloud: 'gdrive', // 'gdrive' | 'onedrive' | 'icloud' | 'dropbox' | 'custom'
-        customCloudUrl: '',
-        useSingleFileOverwrite: true,
-        singleFileName: 'SponsorLedger_Master_Backup.json',
-        googleClientId: '',
-        googleAccountEmail: '',
-        driveFolderId: '',
-        driveFileId: '',
-        driveFileName: '',
-        lastCloudBackupAt: '',
-        lastCloudBackupMethod: '',
-        linkedCloudFileName: ''
-      }
+      backupMeta: {
+        lastBackupAt: '',
+        fileName: DEFAULT_BACKUP_FILENAME
+      },
+      linkedFileHandle: null
     };
 
     // ==================== FORMATTING & HELPER UTILITIES ====================
@@ -1293,22 +1089,6 @@
       const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const mIdx = parseInt(parts[1], 10) - 1;
       return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
-    }
-
-    function formatDateTimeShort(isoStr) {
-      if (!isoStr) return '';
-      try {
-        const d = new Date(isoStr);
-        return d.toLocaleString('en-IN', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit'
-        });
-      } catch (_) {
-        return isoStr;
-      }
     }
 
     function getCustomerFullName(cust) {
@@ -1543,7 +1323,7 @@
       }, 3600);
     }
 
-    // ==================== LOCAL DATABASE & AUTOMATIC DAILY BACKUPS ====================
+    // ==================== LOCAL DATABASE ====================
     function loadLocalDatabase() {
       try {
         const raw = localStorage.getItem(LOCAL_DATA_KEY) || localStorage.getItem(LEGACY_CACHE_KEY);
@@ -1557,26 +1337,12 @@
             state.companyProfile = { ...state.companyProfile, ...parsed.companyProfile };
           }
         }
-        const snapsRaw = localStorage.getItem(DAILY_SNAPSHOTS_KEY);
-        if (snapsRaw) {
-          const parsedSnaps = JSON.parse(snapsRaw);
-          if (Array.isArray(parsedSnaps)) state.dailySnapshots = parsedSnaps;
-        }
-        const prefsRaw = localStorage.getItem(BACKUP_SETTINGS_KEY);
-        if (prefsRaw) {
-          state.backupPrefs = { ...state.backupPrefs, ...JSON.parse(prefsRaw) };
-        }
       } catch (e) {
         console.warn('Local database load warning:', e);
       }
-
-      const totalRecords = state.customers.length + state.distributors.length + state.products.length + state.transactions.length;
-      if (totalRecords > 0) {
-        upsertTodayDailySnapshot();
-      }
     }
 
-    function saveAllLocalData(triggerAutoDownload = false) {
+    function saveAllLocalData() {
       const nowISO = new Date().toISOString();
       try {
         localStorage.setItem(LOCAL_DATA_KEY, JSON.stringify({
@@ -1589,105 +1355,32 @@
         }));
       } catch (e) {
         console.warn('Local database save warning:', e);
-        showToast('Device storage is nearly full—download a JSON backup.', 'warning');
-      }
-
-      upsertTodayDailySnapshot();
-      if (triggerAutoDownload) {
-        maybeAutoDownloadDailyJSON();
+        showToast('Device storage is nearly full.', 'warning');
       }
       refreshAllUI();
     }
 
-    function upsertTodayDailySnapshot(forceNewManual = false) {
-      const today = getTodayISO();
-      const nowISO = new Date().toISOString();
-      const snapId = forceNewManual ? `manual_${today}_${Date.now()}` : `daily_${today}`;
-      const snapshotObj = clonePlain({
-        id: snapId,
-        date: today,
-        label: forceNewManual ? `Manual Snapshot (${formatDisplayDate(today)})` : `Auto Daily Backup (${formatDisplayDate(today)})`,
-        createdAt: nowISO,
-        counts: {
-          customers: state.customers.length,
-          distributors: state.distributors.length,
-          products: state.products.length,
-          transactions: state.transactions.length
-        },
-        companyProfile: state.companyProfile,
-        customers: state.customers,
-        distributors: state.distributors,
-        products: state.products,
-        transactions: state.transactions
-      });
-
-      const idx = state.dailySnapshots.findIndex(s => s.id === snapId);
-      if (idx >= 0) {
-        state.dailySnapshots[idx] = snapshotObj;
-      } else {
-        state.dailySnapshots.unshift(snapshotObj);
-      }
-
-      state.dailySnapshots.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-      if (state.dailySnapshots.length > 30) {
-        state.dailySnapshots = state.dailySnapshots.slice(0, 30);
-      }
-
-      state.backupPrefs.lastSnapshotAt = nowISO;
-      saveBackupPrefs();
-
-      try {
-        localStorage.setItem(DAILY_SNAPSHOTS_KEY, JSON.stringify(state.dailySnapshots));
-      } catch (e) {
-        if (state.dailySnapshots.length > 5) {
-          state.dailySnapshots = state.dailySnapshots.slice(0, 5);
-          try {
-            localStorage.setItem(DAILY_SNAPSHOTS_KEY, JSON.stringify(state.dailySnapshots));
-          } catch (_) {}
-        }
-      }
-    }
-
-    function createManualLocalSnapshot() {
-      upsertTodayDailySnapshot(true);
-      renderBackupModal();
-      showToast('Local backup snapshot saved.');
-    }
-
-    function saveBackupPrefs() {
-      try {
-        localStorage.setItem(BACKUP_SETTINGS_KEY, JSON.stringify(state.backupPrefs));
-      } catch (e) {
-        console.warn('Backup prefs save warning:', e);
-      }
-    }
-
-    function maybeAutoDownloadDailyJSON() {
-      scheduleCloudBackupCheck('save');
-    }
-
-    function upsertLocalRecord(colName, docId, payload, triggerAutoDownload = true) {
+    function upsertLocalRecord(colName, docId, payload) {
       const record = clonePlain({ id: docId, ...payload });
       const list = state[colName];
       if (!Array.isArray(list)) return;
       const idx = list.findIndex(x => x.id === docId);
       if (idx >= 0) list[idx] = record;
       else list.push(record);
-      saveAllLocalData(triggerAutoDownload);
+      saveAllLocalData();
     }
 
     function deleteLocalRecord(colName, docId) {
       state[colName] = state[colName].filter(x => x.id !== docId);
-      saveAllLocalData(false);
+      saveAllLocalData();
     }
 
     function refreshAllUI() {
       refreshProductDatalist();
       populateFilterDropdowns();
       renderCompanyBranding();
+      renderBackupStatusUI();
       renderAllViews();
-      updateBackupStatusIndicators();
-      renderBackupModal();
       if (state.activeDrawerCustomerId) openCustomerDrawer(state.activeDrawerCustomerId, true);
       if (state.activeDrawerDistributorId) openDistributorDrawer(state.activeDrawerDistributorId, true);
     }
@@ -1839,7 +1532,7 @@
       const logoData = (state.draftCompanyLogoData || '').trim();
 
       state.companyProfile = { name, tagline, logoData };
-      saveAllLocalData(false);
+      saveAllLocalData();
 
       event.target.reset();
       closeModal('modal-company');
@@ -2062,7 +1755,7 @@
             defaultRate: mp.rate,
             createdAt: nowISO,
             updatedAt: nowISO
-          }, false);
+          });
         });
 
       event.target.reset();
@@ -3709,20 +3402,7 @@
       `).join('');
     }
 
-    // ==================== CSV EXPORT, CLOUD BACKUP, GOOGLE DRIVE & DEVICE SYNC ====================
-    function buildExportPayload(kind = 'backup') {
-      return {
-        app: 'SponsorLedger',
-        kind,
-        exportedAt: new Date().toISOString(),
-        companyProfile: state.companyProfile,
-        customers: state.customers,
-        distributors: state.distributors,
-        products: state.products,
-        transactions: state.transactions
-      };
-    }
-
+    // ==================== CSV EXPORT & DATA RESET ====================
     function exportLedgerCSV() {
       const list = getFilteredLedgerTransactions();
       if (list.length === 0) {
@@ -3815,1160 +3495,6 @@
       showToast('CSV exported.');
     }
 
-    function openBackupModal() {
-      renderBackupModal();
-      openModal('modal-backup');
-    }
-
-    function sanitizeBackupFilename(raw) {
-      let clean = String(raw || '').trim().replace(/[\/\\:*?"<>|]/g, '_');
-      if (!clean) clean = 'SponsorLedger_Master_Backup.json';
-      if (!clean.toLowerCase().endsWith('.json')) clean += '.json';
-      return clean;
-    }
-
-    function getBackupFilename() {
-      if (state.backupPrefs.useSingleFileOverwrite !== false) {
-        return sanitizeBackupFilename(state.backupPrefs.singleFileName);
-      }
-      return `SponsorLedger_Backup_${getTodayISO()}.json`;
-    }
-
-    function getTotalRecordsCount() {
-      return state.customers.length + state.distributors.length + state.products.length + state.transactions.length;
-    }
-
-    function getScheduleAnchorDate(schedule = state.backupPrefs.cloudSchedule, weeklyDay = state.backupPrefs.weeklyDay) {
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      if (schedule === 'daily') return todayStart;
-      if (schedule === 'weekly') {
-        const targetDay = Number(weeklyDay) || 0;
-        const diff = (todayStart.getDay() - targetDay + 7) % 7;
-        const anchor = new Date(todayStart);
-        anchor.setDate(anchor.getDate() - diff);
-        return anchor;
-      }
-      return null;
-    }
-
-    function isCloudBackupDue() {
-      const schedule = state.backupPrefs.cloudSchedule || 'daily';
-      if (schedule === 'off') return false;
-      if (getTotalRecordsCount() === 0) return false;
-      if (!state.backupPrefs.lastCloudBackupAt) return true;
-      const anchor = getScheduleAnchorDate(schedule, state.backupPrefs.weeklyDay);
-      if (!anchor) return false;
-      const lastMs = new Date(state.backupPrefs.lastCloudBackupAt).getTime();
-      if (isNaN(lastMs)) return true;
-      return lastMs < anchor.getTime();
-    }
-
-    function getNextScheduledBackupLabel() {
-      const schedule = state.backupPrefs.cloudSchedule || 'daily';
-      if (schedule === 'off') return 'Off';
-      if (isCloudBackupDue()) return 'Due Now';
-      const now = new Date();
-      const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-      if (schedule === 'daily') {
-        const tomorrow = new Date(todayStart);
-        tomorrow.setDate(tomorrow.getDate() + 1);
-        return `Tomorrow (${tomorrow.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })})`;
-      }
-      const targetDay = Number(state.backupPrefs.weeklyDay) || 0;
-      let daysAhead = (targetDay - todayStart.getDay() + 7) % 7;
-      if (daysAhead === 0) daysAhead = 7;
-      const nextDate = new Date(todayStart);
-      nextDate.setDate(nextDate.getDate() + daysAhead);
-      return nextDate.toLocaleDateString('en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-    }
-
-    function hasValidGoogleToken() {
-      return Boolean(gDriveAccessToken && Date.now() < gDriveTokenExpiresAt);
-    }
-
-    function updateBackupStatusIndicators() {
-      const schedule = state.backupPrefs.cloudSchedule || 'daily';
-      const due = isCloudBackupDue();
-      const sDot = document.getElementById('sidebar-backup-dot');
-      const sLbl = document.getElementById('sidebar-backup-label');
-      const mDot = document.getElementById('mobile-backup-dot');
-      const mLbl = document.getElementById('mobile-backup-label');
-
-      const dotClass = due ? 'bg-amber-500 animate-pulse' : 'bg-emerald-500';
-      if (sDot) sDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotClass}`;
-      if (mDot) mDot.className = `w-2 h-2 rounded-full ${dotClass}`;
-
-      if (sLbl) {
-        if (due) sLbl.textContent = `${schedule === 'weekly' ? 'Weekly' : 'Daily'} Backup Due`;
-        else if (hasValidGoogleToken()) sLbl.textContent = 'Google Drive Synced';
-        else if (schedule === 'weekly') sLbl.textContent = 'Local • Weekly Backup';
-        else if (schedule === 'daily') sLbl.textContent = 'Local • Daily Backup';
-        else sLbl.textContent = 'Local Storage Only';
-      }
-      if (mLbl) {
-        mLbl.textContent = due ? 'Due' : 'Backup';
-      }
-
-      const banner = document.getElementById('cloud-backup-due-banner');
-      if (banner) {
-        const showBanner = due && !dueBannerDismissedThisSession;
-        banner.classList.toggle('hidden', !showBanner);
-        if (showBanner) {
-          const titleEl = document.getElementById('due-banner-title');
-          const descEl = document.getElementById('due-banner-desc');
-          const freqLabel = schedule === 'weekly' ? 'Weekly' : 'Daily';
-          const cloudLabel = CLOUD_PROVIDER_INFO[state.backupPrefs.preferredCloud]?.label || 'Cloud Storage';
-          if (titleEl) titleEl.textContent = `${freqLabel} Cloud Backup is Due`;
-          if (descEl) {
-            descEl.textContent = state.backupPrefs.googleClientId
-              ? 'Tap Backup Now to upload your updated single backup file to Google Drive.'
-              : state.backupPrefs.linkedCloudFileName
-                ? `Tap Backup Now to update "${state.backupPrefs.linkedCloudFileName}" in your cloud folder.`
-                : `Tap Backup Now to save your single backup file to ${cloudLabel}.`;
-          }
-        }
-      }
-    }
-
-    function dismissDueBanner() {
-      dueBannerDismissedThisSession = true;
-      updateBackupStatusIndicators();
-    }
-
-    function setCloudSchedule(mode) {
-      if (!['off', 'daily', 'weekly'].includes(mode)) return;
-      state.backupPrefs.cloudSchedule = mode;
-      dueBannerDismissedThisSession = false;
-      saveBackupPrefs();
-      updateBackupStatusIndicators();
-      renderBackupModal();
-      showToast(
-        mode === 'off'
-          ? 'Automatic cloud backup schedule turned off.'
-          : `Automatic ${mode} cloud backup enabled.`
-      );
-    }
-
-    function setCloudWeeklyDay(dayStr) {
-      const day = Math.min(6, Math.max(0, parseInt(dayStr, 10) || 0));
-      state.backupPrefs.weeklyDay = day;
-      dueBannerDismissedThisSession = false;
-      saveBackupPrefs();
-      updateBackupStatusIndicators();
-      renderBackupModal();
-      showToast(`Weekly backup scheduled for every ${DAY_NAMES[day]}.`);
-    }
-
-    function onPreferredCloudChange(val) {
-      state.backupPrefs.preferredCloud = CLOUD_PROVIDER_INFO[val] ? val : 'gdrive';
-      saveBackupPrefs();
-      updateBackupStatusIndicators();
-    }
-
-    function onCustomCloudUrlInput(val) {
-      state.backupPrefs.customCloudUrl = (val || '').trim();
-      saveBackupPrefs();
-    }
-
-    function toggleSingleFileOverwrite(checked) {
-      state.backupPrefs.useSingleFileOverwrite = Boolean(checked);
-      saveBackupPrefs();
-      const preview = document.getElementById('single-file-name-preview');
-      if (preview) preview.textContent = sanitizeBackupFilename(state.backupPrefs.singleFileName);
-      showToast(checked ? 'Single master backup file mode enabled.' : 'Dated backup copies enabled.');
-    }
-
-    function onSingleFileNameInput(val) {
-      state.backupPrefs.singleFileName = val || '';
-      saveBackupPrefs();
-      const preview = document.getElementById('single-file-name-preview');
-      if (preview) preview.textContent = sanitizeBackupFilename(val);
-    }
-
-    function onGoogleClientIdInput(val) {
-      state.backupPrefs.googleClientId = (val || '').trim();
-      saveBackupPrefs();
-    }
-
-    function openPreferredCloudFolder() {
-      const custom = (state.backupPrefs.customCloudUrl || '').trim();
-      if (custom && /^https?:\/\//i.test(custom)) {
-        window.open(custom, '_blank', 'noopener,noreferrer');
-        return;
-      }
-      const provider = state.backupPrefs.preferredCloud || 'gdrive';
-      const defaultUrl = CLOUD_PROVIDER_INFO[provider]?.url || '';
-      if (defaultUrl) {
-        window.open(defaultUrl, '_blank', 'noopener,noreferrer');
-      } else {
-        showToast('Paste your cloud storage folder URL (https://...) first.', 'warning');
-      }
-    }
-
-    function recordCloudBackupSuccess(methodLabel) {
-      state.backupPrefs.lastCloudBackupAt = new Date().toISOString();
-      state.backupPrefs.lastCloudBackupMethod = methodLabel;
-      dueBannerDismissedThisSession = false;
-      saveBackupPrefs();
-      updateBackupStatusIndicators();
-      renderBackupModal();
-    }
-
-    function renderBackupModal() {
-      const cntEl = document.getElementById('backup-record-counts');
-      const lastEl = document.getElementById('backup-last-time');
-      const togEl = document.getElementById('toggle-auto-download');
-
-      if (cntEl) {
-        cntEl.textContent = `${state.customers.length} Customers • ${state.distributors.length} Dist • ${state.transactions.length} Entries`;
-      }
-      if (lastEl) {
-        lastEl.textContent = state.backupPrefs.lastSnapshotAt
-          ? `Last Daily Local Snapshot: ${formatDateTimeShort(state.backupPrefs.lastSnapshotAt)} (keeps last 30 days)`
-          : 'Automatic daily local snapshots active (keeps last 30 days).';
-      }
-      if (togEl) togEl.checked = Boolean(state.backupPrefs.autoDownloadDaily);
-
-      // Schedule UI
-      const schedule = state.backupPrefs.cloudSchedule || 'daily';
-      ['off', 'daily', 'weekly'].forEach(mode => {
-        const btn = document.getElementById(`backup-schedule-btn-${mode}`);
-        if (!btn) return;
-        btn.className = mode === schedule
-          ? 'py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition'
-          : 'py-1.5 px-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
-      });
-      const weeklyRow = document.getElementById('backup-weekly-day-row');
-      if (weeklyRow) weeklyRow.classList.toggle('hidden', schedule !== 'weekly');
-      const weeklySel = document.getElementById('backup-weekly-day-select');
-      if (weeklySel) weeklySel.value = String(state.backupPrefs.weeklyDay || 0);
-
-      const schedBadge = document.getElementById('backup-schedule-status-badge');
-      if (schedBadge) {
-        if (isCloudBackupDue()) {
-          schedBadge.textContent = 'Due Now';
-          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0';
-        } else if (schedule === 'off') {
-          schedBadge.textContent = 'Off';
-          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold shrink-0';
-        } else {
-          schedBadge.textContent = schedule === 'weekly' ? `Weekly (${DAY_NAMES[state.backupPrefs.weeklyDay || 0].slice(0, 3)})` : 'Daily';
-          schedBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0';
-        }
-      }
-
-      const lastCloudEl = document.getElementById('backup-last-cloud-label');
-      if (lastCloudEl) {
-        if (state.backupPrefs.lastCloudBackupAt) {
-          const method = state.backupPrefs.lastCloudBackupMethod ? ` (${escapeHTML(state.backupPrefs.lastCloudBackupMethod)})` : '';
-          lastCloudEl.innerHTML = `Last Cloud: <strong>${escapeHTML(formatDateTimeShort(state.backupPrefs.lastCloudBackupAt))}</strong>${method}`;
-        } else {
-          lastCloudEl.innerHTML = `Last Cloud Backup: <strong>Never</strong>`;
-        }
-      }
-      const nextRunEl = document.getElementById('backup-next-run-label');
-      if (nextRunEl) {
-        nextRunEl.innerHTML = `Next Backup: <strong>${escapeHTML(getNextScheduledBackupLabel())}</strong>`;
-      }
-
-      // Preferred Cloud Storage UI
-      const cloudSel = document.getElementById('preferred-cloud-select');
-      if (cloudSel && document.activeElement !== cloudSel) cloudSel.value = state.backupPrefs.preferredCloud || 'gdrive';
-      const customUrlInp = document.getElementById('custom-cloud-url-input');
-      if (customUrlInp && document.activeElement !== customUrlInp) customUrlInp.value = state.backupPrefs.customCloudUrl || '';
-      const fileInp = document.getElementById('single-file-name-input');
-      if (fileInp && document.activeElement !== fileInp) fileInp.value = state.backupPrefs.singleFileName || 'SponsorLedger_Master_Backup.json';
-      const overwriteCb = document.getElementById('toggle-single-file-overwrite');
-      if (overwriteCb) overwriteCb.checked = state.backupPrefs.useSingleFileOverwrite !== false;
-      const previewEl = document.getElementById('single-file-name-preview');
-      if (previewEl) previewEl.textContent = sanitizeBackupFilename(state.backupPrefs.singleFileName);
-
-      // Desktop Linked Cloud File UI
-      const linkedBox = document.getElementById('linked-cloud-file-box');
-      if (linkedBox) {
-        const supportsPicker = 'showSaveFilePicker' in window;
-        linkedBox.classList.toggle('hidden', !supportsPicker);
-        const linkedStatus = document.getElementById('linked-cloud-file-status');
-        const linkBtn = document.getElementById('btn-link-local-cloud-file');
-        const unlinkBtn = document.getElementById('btn-unlink-cloud-file');
-        if (linkedCloudFileHandle || state.backupPrefs.linkedCloudFileName) {
-          const fname = linkedCloudFileHandle?.name || state.backupPrefs.linkedCloudFileName;
-          if (linkedStatus) linkedStatus.innerHTML = `Linked cloud file: <strong>${escapeHTML(fname)}</strong>`;
-          if (linkBtn) linkBtn.textContent = 'Change File';
-          if (unlinkBtn) unlinkBtn.classList.remove('hidden');
-        } else {
-          if (linkedStatus) linkedStatus.textContent = 'Desktop tip: Link a file inside your Google Drive / OneDrive folder for automatic silent writes.';
-          if (linkBtn) linkBtn.textContent = 'Link Cloud File';
-          if (unlinkBtn) unlinkBtn.classList.add('hidden');
-        }
-      }
-
-      // Google Drive Direct API UI
-      const gClientInp = document.getElementById('gdrive-client-id-input');
-      if (gClientInp && document.activeElement !== gClientInp) gClientInp.value = state.backupPrefs.googleClientId || '';
-      const gBadge = document.getElementById('gdrive-status-badge');
-      const gInfo = document.getElementById('gdrive-connected-info');
-      const gAcct = document.getElementById('gdrive-account-label');
-      const gFile = document.getElementById('gdrive-file-info');
-      const gConnBtn = document.getElementById('gdrive-connect-btn');
-      const gDiscBtn = document.getElementById('gdrive-disconnect-btn');
-
-      const tokenOk = hasValidGoogleToken();
-      const hasClient = Boolean((state.backupPrefs.googleClientId || '').trim());
-      if (gBadge) {
-        if (tokenOk) {
-          gBadge.textContent = 'Connected';
-          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0';
-        } else if (state.backupPrefs.googleAccountEmail && hasClient) {
-          gBadge.textContent = 'Tap to Reconnect';
-          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold shrink-0';
-        } else {
-          gBadge.textContent = 'Not Linked';
-          gBadge.className = 'px-2.5 py-0.5 rounded-full bg-white text-slate-600 border border-slate-200 text-[10px] font-bold shrink-0';
-        }
-      }
-      if (gInfo) {
-        gInfo.classList.toggle('hidden', !(tokenOk || state.backupPrefs.googleAccountEmail));
-      }
-      if (gAcct) gAcct.textContent = state.backupPrefs.googleAccountEmail || (tokenOk ? 'Google Account Active' : 'Not Connected');
-      if (gFile) {
-        gFile.textContent = state.backupPrefs.driveFileName
-          ? `Single File: ${GOOGLE_DRIVE_FOLDER_NAME} / ${state.backupPrefs.driveFileName}`
-          : `Folder: ${GOOGLE_DRIVE_FOLDER_NAME}`;
-      }
-      if (gConnBtn) gConnBtn.textContent = tokenOk ? 'Switch Account' : (state.backupPrefs.googleAccountEmail ? 'Reconnect Drive' : 'Connect Google Drive');
-      if (gDiscBtn) gDiscBtn.classList.toggle('hidden', !(tokenOk || state.backupPrefs.googleAccountEmail));
-
-      renderLocalSnapshotsList();
-    }
-
-    // ==================== INDEXEDDB FILE HANDLE PERSISTENCE (DESKTOP CLOUD FOLDER LINK) ====================
-    function openHandlesDB() {
-      return new Promise((resolve, reject) => {
-        if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-        const req = indexedDB.open(HANDLES_DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(HANDLES_STORE)) {
-            db.createObjectStore(HANDLES_STORE);
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbPutHandle(handle) {
-      const db = await openHandlesDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(HANDLES_STORE, 'readwrite');
-        tx.objectStore(HANDLES_STORE).put(handle, LINKED_FILE_KEY);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function idbGetHandle() {
-      const db = await openHandlesDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(HANDLES_STORE, 'readonly');
-        const req = tx.objectStore(HANDLES_STORE).get(LINKED_FILE_KEY);
-        req.onsuccess = () => resolve(req.result || null);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function idbDeleteHandle() {
-      const db = await openHandlesDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(HANDLES_STORE, 'readwrite');
-        tx.objectStore(HANDLES_STORE).delete(LINKED_FILE_KEY);
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-
-    async function loadSavedCloudFileHandle() {
-      if (!('showSaveFilePicker' in window)) return;
-      try {
-        const handle = await idbGetHandle();
-        if (handle) {
-          linkedCloudFileHandle = handle;
-          state.backupPrefs.linkedCloudFileName = handle.name || state.backupPrefs.linkedCloudFileName;
-          updateBackupStatusIndicators();
-        }
-      } catch (err) {
-        console.warn('Could not load saved file handle:', err);
-      }
-    }
-
-    async function writeToLinkedCloudFile({ silent = false, requestPermission = false } = {}) {
-      if (!linkedCloudFileHandle) return false;
-      try {
-        const opts = { mode: 'readwrite' };
-        let perm = await linkedCloudFileHandle.queryPermission(opts);
-        if (perm !== 'granted' && requestPermission) {
-          perm = await linkedCloudFileHandle.requestPermission(opts);
-        }
-        if (perm !== 'granted') return false;
-
-        const payload = JSON.stringify(buildExportPayload('linked_cloud_file'), null, 2);
-        const writable = await linkedCloudFileHandle.createWritable();
-        await writable.write(payload);
-        await writable.close();
-
-        recordCloudBackupSuccess(`Cloud File: ${linkedCloudFileHandle.name}`);
-        if (!silent) showToast(`Updated single backup file "${linkedCloudFileHandle.name}".`);
-        return true;
-      } catch (err) {
-        console.warn('Linked cloud file write failed:', err);
-        if (!silent) showToast(`Could not write linked file: ${err.message || 'Permission denied'}`, 'error');
-        return false;
-      }
-    }
-
-    async function linkLocalCloudBackupFile() {
-      if (!('showSaveFilePicker' in window)) {
-        showToast('Your browser does not support linking a file—use "Backup Single File to Cloud".', 'warning');
-        return;
-      }
-      try {
-        const handle = await window.showSaveFilePicker({
-          suggestedName: getBackupFilename(),
-          types: [{
-            description: 'SponsorLedger JSON Backup',
-            accept: { 'application/json': ['.json'] }
-          }]
-        });
-        linkedCloudFileHandle = handle;
-        state.backupPrefs.linkedCloudFileName = handle.name;
-        saveBackupPrefs();
-        await idbPutHandle(handle);
-        await writeToLinkedCloudFile({ silent: false, requestPermission: true });
-        renderBackupModal();
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        console.error('Link file error:', err);
-        showToast('Could not link file. Try saving inside your Google Drive or OneDrive folder.', 'error');
-      }
-    }
-
-    async function unlinkLocalCloudBackupFile() {
-      linkedCloudFileHandle = null;
-      state.backupPrefs.linkedCloudFileName = '';
-      saveBackupPrefs();
-      try { await idbDeleteHandle(); } catch (_) {}
-      renderBackupModal();
-      updateBackupStatusIndicators();
-      showToast('Unlinked local cloud-synced file.');
-    }
-
-    // ==================== SINGLE-FILE BACKUP TO GOOGLE DRIVE / CLOUD STORAGE ====================
-    async function saveSingleFileToCloudStorage() {
-      const filename = getBackupFilename();
-      const jsonStr = JSON.stringify(buildExportPayload('single_file_cloud_backup'), null, 2);
-      const cloudLabel = CLOUD_PROVIDER_INFO[state.backupPrefs.preferredCloud]?.label || 'Cloud Storage';
-
-      if (linkedCloudFileHandle) {
-        const wrote = await writeToLinkedCloudFile({ silent: false, requestPermission: true });
-        if (wrote) return;
-      }
-
-      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (isMobile) {
-        try {
-          const file = new File([jsonStr], filename, { type: 'application/json' });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'SponsorLedger Single Backup',
-              text: `Save this single backup file (${filename}) to ${cloudLabel}.`,
-              files: [file]
-            });
-            recordCloudBackupSuccess(`${cloudLabel} Share`);
-            showToast(`Shared "${filename}"—choose ${cloudLabel} to complete backup.`);
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-
-      if (!isMobile && 'showSaveFilePicker' in window) {
-        try {
-          const handle = await window.showSaveFilePicker({
-            suggestedName: filename,
-            types: [{
-              description: 'SponsorLedger JSON Backup',
-              accept: { 'application/json': ['.json'] }
-            }]
-          });
-          const writable = await handle.createWritable();
-          await writable.write(jsonStr);
-          await writable.close();
-          if (state.backupPrefs.useSingleFileOverwrite !== false) {
-            linkedCloudFileHandle = handle;
-            state.backupPrefs.linkedCloudFileName = handle.name;
-            try { await idbPutHandle(handle); } catch (_) {}
-          }
-          recordCloudBackupSuccess(`Cloud File: ${handle.name}`);
-          showToast(`Saved single backup "${handle.name}" successfully.`);
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-
-      triggerManualBackupDownload(true, filename);
-      recordCloudBackupSuccess(`${cloudLabel} Download`);
-      showToast(`Downloaded "${filename}". Tap "Open" to upload it into ${cloudLabel}.`);
-    }
-
-    // ==================== DIRECT GOOGLE DRIVE API v3 AUTO-BACKUP ====================
-    function requestGoogleAccessToken(promptMode = '') {
-      return new Promise((resolve, reject) => {
-        const clientId = (state.backupPrefs.googleClientId || '').trim();
-        if (!clientId) {
-          return reject(new Error('Enter your Google OAuth Client ID inside Connection Settings first.'));
-        }
-        if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
-          return reject(new Error('Google Sign-In library is still loading or offline. Check internet and try again.'));
-        }
-        activeTokenResolve = resolve;
-        activeTokenReject = reject;
-
-        if (!gDriveTokenClient || gDriveTokenClient._clientId !== clientId) {
-          gDriveTokenClient = window.google.accounts.oauth2.initTokenClient({
-            client_id: clientId,
-            scope: GOOGLE_DRIVE_SCOPE,
-            callback: resp => {
-              if (resp && resp.error) {
-                if (activeTokenReject) activeTokenReject(new Error(resp.error_description || resp.error || 'Google authentication failed.'));
-              } else if (resp && resp.access_token) {
-                gDriveAccessToken = resp.access_token;
-                const expiresSec = Number(resp.expires_in) || 3600;
-                gDriveTokenExpiresAt = Date.now() + Math.max(60, expiresSec - 60) * 1000;
-                if (activeTokenResolve) activeTokenResolve(resp.access_token);
-              } else if (activeTokenReject) {
-                activeTokenReject(new Error('No Google access token returned.'));
-              }
-              activeTokenResolve = null;
-              activeTokenReject = null;
-            },
-            error_callback: err => {
-              const msg = err?.type === 'popup_closed'
-                ? 'Google sign-in popup was closed.'
-                : err?.type === 'popup_failed_to_open'
-                  ? 'Sign-in popup blocked. Allow popups for this site and tap again.'
-                  : (err?.message || 'Google authorization cancelled.');
-              if (activeTokenReject) activeTokenReject(new Error(msg));
-              activeTokenResolve = null;
-              activeTokenReject = null;
-            }
-          });
-          gDriveTokenClient._clientId = clientId;
-        }
-
-        try {
-          gDriveTokenClient.requestAccessToken({ prompt: promptMode });
-        } catch (err) {
-          activeTokenResolve = null;
-          activeTokenReject = null;
-          reject(err);
-        }
-      });
-    }
-
-    async function googleDriveFetch(url, options = {}) {
-      const headers = {
-        Authorization: `Bearer ${gDriveAccessToken}`,
-        ...(options.headers || {})
-      };
-      const res = await fetch(url, { ...options, headers });
-      if (!res.ok) {
-        let errDetail = `Google Drive error (${res.status})`;
-        try {
-          const errJson = await res.json();
-          if (errJson?.error?.message) errDetail = errJson.error.message;
-        } catch (_) {}
-        const err = new Error(errDetail);
-        err.status = res.status;
-        throw err;
-      }
-      return res;
-    }
-
-    async function connectGoogleDrive(interactive = true) {
-      const inp = document.getElementById('gdrive-client-id-input');
-      if (inp && inp.value.trim()) {
-        state.backupPrefs.googleClientId = inp.value.trim();
-        saveBackupPrefs();
-      }
-      if (!state.backupPrefs.googleClientId) {
-        const det = document.getElementById('gdrive-setup-details');
-        if (det) det.open = true;
-        showToast('Paste your Google OAuth 2.0 Web Client ID first.', 'warning');
-        return false;
-      }
-      try {
-        await requestGoogleAccessToken(interactive ? 'select_account' : '');
-        try {
-          const aboutRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
-          const about = await aboutRes.json();
-          state.backupPrefs.googleAccountEmail = about?.user?.emailAddress || about?.user?.displayName || 'Connected';
-        } catch (_) {
-          state.backupPrefs.googleAccountEmail = 'Google Drive Active';
-        }
-        saveBackupPrefs();
-        updateBackupStatusIndicators();
-        renderBackupModal();
-        showToast('Google Drive connected!');
-        if (isCloudBackupDue()) {
-          await uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: false });
-        }
-        return true;
-      } catch (err) {
-        console.error('Google Drive connect error:', err);
-        showToast(err.message || 'Could not connect to Google Drive.', 'error');
-        return false;
-      }
-    }
-
-    function disconnectGoogleDrive() {
-      try {
-        if (gDriveAccessToken && window.google?.accounts?.oauth2?.revoke) {
-          window.google.accounts.oauth2.revoke(gDriveAccessToken, () => {});
-        }
-      } catch (_) {}
-      gDriveAccessToken = '';
-      gDriveTokenExpiresAt = 0;
-      state.backupPrefs.googleAccountEmail = '';
-      saveBackupPrefs();
-      gDriveBackupFiles = [];
-      const listEl = document.getElementById('gdrive-file-list');
-      if (listEl) listEl.classList.add('hidden');
-      updateBackupStatusIndicators();
-      renderBackupModal();
-      showToast('Google Drive disconnected.');
-    }
-
-    async function ensureDriveBackupFolder() {
-      if (state.backupPrefs.driveFolderId) {
-        try {
-          const checkRes = await googleDriveFetch(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(state.backupPrefs.driveFolderId)}?fields=id,trashed`
-          );
-          const meta = await checkRes.json();
-          if (meta && meta.id && !meta.trashed) return meta.id;
-        } catch (_) {}
-      }
-
-      const q = `name = '${GOOGLE_DRIVE_FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`;
-      const searchRes = await googleDriveFetch(
-        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&fields=files(id,name)&spaces=drive`
-      );
-      const searchData = await searchRes.json();
-      if (Array.isArray(searchData.files) && searchData.files.length > 0) {
-        state.backupPrefs.driveFolderId = searchData.files[0].id;
-        saveBackupPrefs();
-        return searchData.files[0].id;
-      }
-
-      const createRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/files?fields=id,name', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: GOOGLE_DRIVE_FOLDER_NAME,
-          mimeType: 'application/vnd.google-apps.folder'
-        })
-      });
-      const created = await createRes.json();
-      state.backupPrefs.driveFolderId = created.id;
-      saveBackupPrefs();
-      return created.id;
-    }
-
-    function buildDriveMultipartBody(metadataObj, jsonContent, boundary) {
-      return [
-        `--${boundary}`,
-        'Content-Type: application/json; charset=UTF-8',
-        '',
-        JSON.stringify(metadataObj),
-        `--${boundary}`,
-        'Content-Type: application/json',
-        '',
-        jsonContent,
-        `--${boundary}--`
-      ].join('\r\n');
-    }
-
-    async function uploadBackupToGoogleDrive({ silent = false, isAuto = false, requireConnect = true } = {}) {
-      if (isCloudBackupRunning) return false;
-      if (!state.backupPrefs.googleClientId) {
-        if (!silent && !isAuto) {
-          const det = document.getElementById('gdrive-setup-details');
-          if (det) det.open = true;
-          showToast('Add your Google OAuth Client ID first—or use "Backup Single File to Cloud" above.', 'warning');
-        }
-        return false;
-      }
-
-      if (!hasValidGoogleToken()) {
-        if (isAuto || !requireConnect) return false;
-        try {
-          await requestGoogleAccessToken('select_account');
-          if (!state.backupPrefs.googleAccountEmail) {
-            try {
-              const aboutRes = await googleDriveFetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress,displayName)');
-              const about = await aboutRes.json();
-              state.backupPrefs.googleAccountEmail = about?.user?.emailAddress || about?.user?.displayName || 'Connected';
-            } catch (_) {
-              state.backupPrefs.googleAccountEmail = 'Google Drive Active';
-            }
-            saveBackupPrefs();
-          }
-        } catch (err) {
-          if (!silent) showToast(err.message || 'Google Drive sign-in cancelled.', 'warning');
-          return false;
-        }
-      }
-
-      isCloudBackupRunning = true;
-      try {
-        const folderId = await ensureDriveBackupFolder();
-        const fileName = getBackupFilename();
-        const jsonContent = JSON.stringify(buildExportPayload(isAuto ? 'google_drive_auto_backup' : 'google_drive_manual_backup'), null, 2);
-        const boundary = `sponsor_ledger_boundary_${Date.now()}`;
-        const overwriteSingle = state.backupPrefs.useSingleFileOverwrite !== false;
-        let resultFile = null;
-
-        if (overwriteSingle && state.backupPrefs.driveFileId) {
-          try {
-            const patchMeta = { name: fileName, mimeType: 'application/json' };
-            const body = buildDriveMultipartBody(patchMeta, jsonContent, boundary);
-            const patchRes = await googleDriveFetch(
-              `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(state.backupPrefs.driveFileId)}?uploadType=multipart&fields=id,name,modifiedTime`,
-              {
-                method: 'PATCH',
-                headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-                body
-              }
-            );
-            resultFile = await patchRes.json();
-          } catch (patchErr) {
-            if (patchErr.status !== 404) throw patchErr;
-            state.backupPrefs.driveFileId = '';
-          }
-        }
-
-        if (!resultFile) {
-          const createMeta = { name: fileName, mimeType: 'application/json', parents: [folderId] };
-          const body = buildDriveMultipartBody(createMeta, jsonContent, boundary);
-          const createRes = await googleDriveFetch(
-            'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime',
-            {
-              method: 'POST',
-              headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
-              body
-            }
-          );
-          resultFile = await createRes.json();
-          if (overwriteSingle && resultFile?.id) {
-            state.backupPrefs.driveFileId = resultFile.id;
-          }
-        }
-
-        state.backupPrefs.driveFileName = resultFile?.name || fileName;
-        recordCloudBackupSuccess('Google Drive');
-        if (!silent) {
-          showToast(isAuto
-            ? `Auto-backed up to Google Drive (${state.backupPrefs.driveFileName}).`
-            : `Uploaded single backup to Google Drive (${state.backupPrefs.driveFileName}).`
-          );
-        }
-        return true;
-      } catch (err) {
-        console.error('Google Drive upload error:', err);
-        if (!silent) showToast(`Google Drive backup failed: ${err.message}`, 'error');
-        return false;
-      } finally {
-        isCloudBackupRunning = false;
-      }
-    }
-
-    async function listGoogleDriveBackups() {
-      if (!state.backupPrefs.googleClientId) {
-        const det = document.getElementById('gdrive-setup-details');
-        if (det) det.open = true;
-        showToast('Connect your Google OAuth Client ID first—or use "Restore / Merge Single File".', 'warning');
-        return;
-      }
-      if (!hasValidGoogleToken()) {
-        const ok = await connectGoogleDrive(true);
-        if (!ok) return;
-      }
-
-      const listEl = document.getElementById('gdrive-file-list');
-      if (listEl) {
-        listEl.classList.remove('hidden');
-        listEl.innerHTML = `<p class="text-[11px] text-indigo-700 py-2">Loading backup files from Google Drive...</p>`;
-      }
-
-      try {
-        const q = `mimeType = 'application/json' and trashed = false and name contains 'SponsorLedger'`;
-        const res = await googleDriveFetch(
-          `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(q)}&orderBy=modifiedTime%20desc&pageSize=15&fields=files(id,name,modifiedTime,size)`
-        );
-        const data = await res.json();
-        gDriveBackupFiles = Array.isArray(data.files) ? data.files : [];
-
-        if (!listEl) return;
-        if (gDriveBackupFiles.length === 0) {
-          listEl.innerHTML = `<p class="text-[11px] text-slate-500 py-2">No SponsorLedger backup files found in Google Drive yet.</p>`;
-          return;
-        }
-        listEl.innerHTML = gDriveBackupFiles.map((f, idx) => {
-          const kb = f.size ? `${Math.max(1, Math.round(Number(f.size) / 1024))} KB` : '';
-          return `
-            <div class="p-2 rounded-xl bg-white border border-indigo-200/80 flex items-center justify-between gap-2 text-[11px]">
-              <div class="min-w-0">
-                <p class="font-bold text-slate-800 truncate">${escapeHTML(f.name)}</p>
-                <p class="text-slate-500">${escapeHTML(formatDateTimeShort(f.modifiedTime))}${kb ? ' • ' + kb : ''}</p>
-              </div>
-              <button type="button" onclick="restoreDriveFileByIndex(${idx})" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shrink-0">Merge</button>
-            </div>
-          `;
-        }).join('');
-      } catch (err) {
-        console.error('Drive list error:', err);
-        if (listEl) listEl.innerHTML = `<p class="text-[11px] text-rose-600 py-2">${escapeHTML(err.message || 'Could not load Drive files.')}</p>`;
-      }
-    }
-
-    async function restoreDriveFileByIndex(idx) {
-      const file = gDriveBackupFiles[idx];
-      if (!file) return;
-      try {
-        const res = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
-        const parsed = await res.json();
-        const cCount = (parsed.customers || []).length;
-        const tCount = (parsed.transactions || []).length;
-        openConfirmDialog(
-          'Merge from Google Drive?',
-          `Merge "${file.name}" (${cCount} Customers, ${tCount} Entries) into this device? Newer edits on both devices are safely preserved.`,
-          () => {
-            mergeIncomingDataset(parsed);
-          }
-        );
-      } catch (err) {
-        console.error('Drive restore error:', err);
-        showToast(`Failed to restore file: ${err.message}`, 'error');
-      }
-    }
-
-    function copyAppOriginUrl() {
-      const origin = window.location.origin && window.location.origin !== 'null' ? window.location.origin : window.location.href;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(origin).then(() => {
-          showToast(`Copied origin: ${origin}`);
-        }).catch(() => fallbackCopyText(origin));
-      } else {
-        fallbackCopyText(origin);
-      }
-    }
-
-    // ==================== UNIFIED AUTOMATIC SCHEDULED BACKUP RUNNER ====================
-    function scheduleCloudBackupCheck(trigger = 'save') {
-      if (scheduledBackupTimer) clearTimeout(scheduledBackupTimer);
-      scheduledBackupTimer = setTimeout(() => {
-        checkAndRunScheduledCloudBackup({ trigger });
-      }, trigger === 'startup' ? 800 : 1800);
-    }
-
-    async function checkAndRunScheduledCloudBackup({ trigger = 'startup' } = {}) {
-      updateBackupStatusIndicators();
-      if (!isCloudBackupDue()) return false;
-
-      if (hasValidGoogleToken()) {
-        return await uploadBackupToGoogleDrive({ silent: false, isAuto: true, requireConnect: false });
-      }
-
-      if (linkedCloudFileHandle) {
-        const ok = await writeToLinkedCloudFile({ silent: false, requestPermission: false });
-        if (ok) return true;
-      }
-
-      if (trigger === 'save' && state.backupPrefs.autoDownloadDaily) {
-        const filename = getBackupFilename();
-        triggerManualBackupDownload(true, filename);
-        state.backupPrefs.lastAutoDownloadDate = getTodayISO();
-        recordCloudBackupSuccess('Scheduled Auto-Download');
-        showToast(`Scheduled ${state.backupPrefs.cloudSchedule} backup downloaded (${filename}).`);
-        return true;
-      }
-
-      return false;
-    }
-
-    async function runDueCloudBackupNow() {
-      if ((state.backupPrefs.googleClientId || '').trim()) {
-        const ok = await uploadBackupToGoogleDrive({ silent: false, isAuto: false, requireConnect: true });
-        if (ok) return;
-      }
-      if (linkedCloudFileHandle) {
-        const ok = await writeToLinkedCloudFile({ silent: false, requestPermission: true });
-        if (ok) return;
-      }
-      await saveSingleFileToCloudStorage();
-    }
-
-    function renderLocalSnapshotsList() {
-      const container = document.getElementById('local-snapshots-list');
-      if (!container) return;
-
-      const list = state.dailySnapshots || [];
-      if (list.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 py-2">Snapshots are saved automatically each day you use the app.</p>`;
-        return;
-      }
-
-      container.innerHTML = list.map(snap => {
-        const c = snap.counts || {
-          customers: (snap.customers || []).length,
-          transactions: (snap.transactions || []).length
-        };
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <p class="font-bold text-slate-800 truncate">${escapeHTML(snap.label || 'Daily Snapshot')}</p>
-              <p class="text-[11px] text-slate-500">${formatDateTimeShort(snap.createdAt)} • ${c.customers || 0} Cust, ${c.transactions || 0} Entries</p>
-            </div>
-            <button type="button" onclick="restoreFromLocalSnapshot('${snap.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold shrink-0">Restore</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function restoreFromLocalSnapshot(snapshotId) {
-      const snap = (state.dailySnapshots || []).find(s => s.id === snapshotId);
-      if (!snap) return;
-      openConfirmDialog(
-        'Restore Daily Snapshot?',
-        `Restore data from ${formatDateTimeShort(snap.createdAt)}?`,
-        () => {
-          state.customers = clonePlain(snap.customers || []);
-          state.distributors = clonePlain(snap.distributors || []);
-          state.products = clonePlain(snap.products || []);
-          state.transactions = clonePlain(snap.transactions || []);
-          if (snap.companyProfile) {
-            state.companyProfile = { ...state.companyProfile, ...clonePlain(snap.companyProfile) };
-          }
-          saveAllLocalData(false);
-          showToast('Snapshot restored.');
-        }
-      );
-    }
-
-    function toggleAutoDownloadSetting(checked) {
-      state.backupPrefs.autoDownloadDaily = Boolean(checked);
-      saveBackupPrefs();
-      showToast(checked ? 'Scheduled auto-download fallback enabled.' : 'Scheduled auto-download fallback disabled.');
-    }
-
-    function triggerManualBackupDownload(silent = false, customFilename = '') {
-      const payload = buildExportPayload('backup');
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = customFilename || getBackupFilename();
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      if (!silent) showToast(`JSON backup downloaded (${a.download}).`);
-    }
-
-    async function shareSyncPacketToDevice() {
-      const filename = `SponsorLedger_Sync_${getTodayISO()}.json`;
-      const jsonStr = JSON.stringify(buildExportPayload('device_sync'), null, 2);
-
-      try {
-        const file = new File([jsonStr], filename, { type: 'application/json' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            title: 'SponsorLedger Sync File',
-            text: 'Import this file in SponsorLedger on your other device to merge updates.',
-            files: [file]
-          });
-          showToast('Sync file shared! Import it on your other device.');
-          return;
-        }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-
-      triggerManualBackupDownload(true, filename);
-      showToast('Sync file downloaded—send it via WhatsApp/Nearby Share/Drive and tap "Import & Merge File" on your other device.');
-    }
-
-    function encodeSyncCode(obj) {
-      const json = JSON.stringify(obj);
-      const bytes = new TextEncoder().encode(json);
-      let binary = '';
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return 'SLSYNC1:' + btoa(binary);
-    }
-
-    function decodeSyncCode(rawStr) {
-      const trimmed = (rawStr || '').trim();
-      if (!trimmed) throw new Error('Empty sync code');
-      if (trimmed.startsWith('{')) {
-        return JSON.parse(trimmed);
-      }
-      const b64 = trimmed.startsWith('SLSYNC1:') ? trimmed.slice(8).trim() : trimmed;
-      const binary = atob(b64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      const json = new TextDecoder().decode(bytes);
-      return JSON.parse(json);
-    }
-
-    function copySyncCodeToClipboard() {
-      try {
-        const code = encodeSyncCode(buildExportPayload('sync_code'));
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(code).then(() => {
-            showToast('Sync code copied! Paste it on your other device.');
-          }).catch(() => fallbackCopyText(code));
-        } else {
-          fallbackCopyText(code);
-        }
-      } catch (e) {
-        showToast('Unable to generate sync code—use Send Sync File instead.', 'error');
-      }
-    }
-
-    function fallbackCopyText(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast('Sync code copied! Paste it on your other device.');
-      } catch (_) {
-        showToast('Could not copy automatically—use Send Sync File.', 'warning');
-      }
-      ta.remove();
-    }
-
-    function togglePasteSyncCodeBox(forceState = null) {
-      const box = document.getElementById('paste-sync-code-box');
-      if (!box) return;
-      const show = forceState !== null ? forceState : box.classList.contains('hidden');
-      box.classList.toggle('hidden', !show);
-      if (show) {
-        const inp = document.getElementById('paste-sync-code-input');
-        if (inp) {
-          inp.value = '';
-          inp.focus();
-        }
-      }
-    }
-
-    function importSyncCodeFromInput() {
-      const raw = document.getElementById('paste-sync-code-input')?.value || '';
-      try {
-        const parsed = decodeSyncCode(raw);
-        mergeIncomingDataset(parsed);
-        togglePasteSyncCodeBox(false);
-      } catch (err) {
-        console.error('Sync code decode error:', err);
-        showToast('Invalid sync code. Make sure the full code was copied.', 'error');
-      }
-    }
-
-    function handleRestoreFileSelect(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          mergeIncomingDataset(parsed);
-        } catch (err) {
-          console.error('Restore error:', err);
-          showToast('Invalid JSON backup/sync file.', 'error');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function mergeCollectionRecords(localArr, incomingArr) {
-      const map = new Map();
-      localArr.forEach(item => { if (item && item.id) map.set(item.id, item); });
-
-      let added = 0;
-      let updated = 0;
-
-      (incomingArr || []).forEach(inc => {
-        if (!inc || !inc.id) return;
-        const existing = map.get(inc.id);
-        if (!existing) {
-          map.set(inc.id, clonePlain(inc));
-          added++;
-        } else {
-          const exTime = existing.updatedAt || existing.createdAt || '';
-          const incTime = inc.updatedAt || inc.createdAt || '';
-          if (incTime >= exTime && JSON.stringify(existing) !== JSON.stringify(inc)) {
-            map.set(inc.id, clonePlain(inc));
-            updated++;
-          }
-        }
-      });
-
-      return { merged: Array.from(map.values()), added, updated };
-    }
-
-    function mergeIncomingDataset(data) {
-      if (!data || typeof data !== 'object') {
-        showToast('Invalid sync data.', 'error');
-        return;
-      }
-
-      const cRes = mergeCollectionRecords(state.customers, data.customers);
-      const dRes = mergeCollectionRecords(state.distributors, data.distributors);
-      const pRes = mergeCollectionRecords(state.products, data.products);
-      const tRes = mergeCollectionRecords(state.transactions, data.transactions);
-
-      state.customers = cRes.merged;
-      state.distributors = dRes.merged;
-      state.products = pRes.merged;
-      state.transactions = tRes.merged;
-
-      if (data.companyProfile) {
-        const hasLocalCustom = Boolean(state.companyProfile.logoData) || state.companyProfile.name !== 'SponsorLedger';
-        const hasIncomingCustom = Boolean(data.companyProfile.logoData) || (data.companyProfile.name && data.companyProfile.name !== 'SponsorLedger');
-        if (!hasLocalCustom && hasIncomingCustom) {
-          state.companyProfile = { ...state.companyProfile, ...clonePlain(data.companyProfile) };
-        }
-      }
-
-      saveAllLocalData(false);
-      const totalAdded = cRes.added + dRes.added + pRes.added + tRes.added;
-      const totalUpdated = cRes.updated + dRes.updated + pRes.updated + tRes.updated;
-      showToast(`Sync complete: ${totalAdded} new, ${totalUpdated} updated.`);
-    }
-
     function confirmClearAllData() {
       openConfirmDialog(
         'Reset All Data?',
@@ -4978,23 +3504,370 @@
           state.distributors = [];
           state.products = [];
           state.transactions = [];
-          saveAllLocalData(false);
-          closeModal('modal-backup');
+          saveAllLocalData();
           showToast('All data cleared.');
         }
       );
     }
 
+    // ==================== SINGLE-FILE BACKUP & RESTORE ====================
+    function loadBackupMeta() {
+      try {
+        const raw = localStorage.getItem(BACKUP_META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.backupMeta = {
+            lastBackupAt: parsed.lastBackupAt || '',
+            fileName: parsed.fileName || DEFAULT_BACKUP_FILENAME
+          };
+        }
+      } catch (e) {
+        console.warn('Backup metadata load warning:', e);
+      }
+    }
+
+    function saveBackupMeta(fileName) {
+      state.backupMeta = {
+        lastBackupAt: new Date().toISOString(),
+        fileName: fileName || DEFAULT_BACKUP_FILENAME
+      };
+      try {
+        localStorage.setItem(BACKUP_META_KEY, JSON.stringify(state.backupMeta));
+      } catch (e) {
+        console.warn('Backup metadata save warning:', e);
+      }
+      renderBackupStatusUI();
+    }
+
+    // Persist linked FileSystemFileHandle safely in IndexedDB (when supported by browser)
+    function openBackupHandleDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') {
+          return reject(new Error('IndexedDB unavailable'));
+        }
+        try {
+          const req = indexedDB.open(BACKUP_HANDLE_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(BACKUP_HANDLE_STORE)) {
+              db.createObjectStore(BACKUP_HANDLE_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    async function initLinkedBackupHandle() {
+      if (typeof window.showSaveFilePicker !== 'function') return;
+      try {
+        const db = await openBackupHandleDB();
+        const tx = db.transaction(BACKUP_HANDLE_STORE, 'readonly');
+        const req = tx.objectStore(BACKUP_HANDLE_STORE).get(BACKUP_HANDLE_KEY);
+        req.onsuccess = () => {
+          if (req.result) {
+            state.linkedFileHandle = req.result;
+            renderBackupStatusUI();
+          }
+          db.close();
+        };
+        req.onerror = () => db.close();
+      } catch (e) {
+        // Ignore safely in restricted iframes or unsupported browsers
+      }
+    }
+
+    async function persistLinkedBackupHandle(handle) {
+      try {
+        const db = await openBackupHandleDB();
+        const tx = db.transaction(BACKUP_HANDLE_STORE, 'readwrite');
+        tx.objectStore(BACKUP_HANDLE_STORE).put(handle, BACKUP_HANDLE_KEY);
+        tx.oncomplete = () => db.close();
+        tx.onerror = () => db.close();
+      } catch (e) {
+        // Ignore safely in restricted environments
+      }
+    }
+
+    async function clearLinkedBackupHandle() {
+      state.linkedFileHandle = null;
+      try {
+        const db = await openBackupHandleDB();
+        const tx = db.transaction(BACKUP_HANDLE_STORE, 'readwrite');
+        tx.objectStore(BACKUP_HANDLE_STORE).delete(BACKUP_HANDLE_KEY);
+        tx.oncomplete = () => db.close();
+        tx.onerror = () => db.close();
+      } catch (e) {
+        // Ignore safely
+      }
+      renderBackupStatusUI();
+    }
+
+    function buildBackupJSONString() {
+      return JSON.stringify({
+        app: 'SponsorLedger',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        customers: state.customers,
+        distributors: state.distributors,
+        products: state.products,
+        transactions: state.transactions,
+        companyProfile: state.companyProfile
+      }, null, 2);
+    }
+
+    function formatBackupTimestamp(iso) {
+      if (!iso) return 'Not backed up yet';
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return 'Not backed up yet';
+        return d.toLocaleString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch {
+        return 'Not backed up yet';
+      }
+    }
+
+    function formatShortBackupDate(iso) {
+      if (!iso) return 'Single File';
+      try {
+        const d = new Date(iso);
+        if (isNaN(d.getTime())) return 'Single File';
+        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      } catch {
+        return 'Single File';
+      }
+    }
+
+    function renderBackupStatusUI() {
+      const sideStatus = document.getElementById('sidebar-backup-status');
+      if (sideStatus) sideStatus.textContent = formatShortBackupDate(state.backupMeta.lastBackupAt);
+
+      const cCust = document.getElementById('backup-count-customers');
+      const cDist = document.getElementById('backup-count-distributors');
+      const cProd = document.getElementById('backup-count-products');
+      const cTx = document.getElementById('backup-count-transactions');
+      if (cCust) cCust.textContent = String(state.customers.length);
+      if (cDist) cDist.textContent = String(state.distributors.length);
+      if (cProd) cProd.textContent = String(state.products.length);
+      if (cTx) cTx.textContent = String(state.transactions.length);
+
+      const nameEl = document.getElementById('backup-file-name');
+      const lastEl = document.getElementById('backup-last-time');
+      const hintEl = document.getElementById('backup-file-mode-hint');
+      const changeBtn = document.getElementById('btn-change-backup-file');
+      const nowLabel = document.getElementById('btn-backup-now-label');
+
+      const displayFileName = state.linkedFileHandle?.name || state.backupMeta.fileName || DEFAULT_BACKUP_FILENAME;
+      if (nameEl) nameEl.textContent = displayFileName;
+      if (lastEl) lastEl.textContent = `Last backup: ${formatBackupTimestamp(state.backupMeta.lastBackupAt)}`;
+      if (changeBtn) changeBtn.classList.toggle('hidden', !state.linkedFileHandle);
+
+      if (state.linkedFileHandle) {
+        if (nowLabel) nowLabel.textContent = 'Update Linked Backup File';
+        if (hintEl) hintEl.textContent = 'Tapping Backup Now updates your selected single file directly in place.';
+      } else if (typeof window.showSaveFilePicker === 'function') {
+        if (nowLabel) nowLabel.textContent = 'Select Location & Backup';
+        if (hintEl) hintEl.textContent = 'Choose a single file once to save directly into it—future backups update that same file.';
+      } else {
+        if (nowLabel) nowLabel.textContent = 'Backup Now';
+        if (hintEl) hintEl.textContent = 'Saves everything into a single file directly to the app or folder you select, or locally on this device.';
+      }
+    }
+
+    function openBackupModal() {
+      renderBackupStatusUI();
+      openModal('modal-backup');
+    }
+
+    async function writeContentToFileHandle(handle, content) {
+      if (handle.queryPermission && handle.requestPermission) {
+        let perm = await handle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') {
+          perm = await handle.requestPermission({ mode: 'readwrite' });
+        }
+        if (perm !== 'granted') {
+          const permErr = new Error('Write permission denied');
+          permErr.name = 'NotAllowedError';
+          throw permErr;
+        }
+      }
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+    }
+
+    async function saveSingleFileBackup(forcePickNew = false) {
+      const jsonString = buildBackupJSONString();
+      const backupBtn = document.getElementById('btn-backup-now');
+      if (backupBtn) backupBtn.disabled = true;
+
+      try {
+        // 1. Update previously linked single file directly (desktop File System Access API)
+        if (!forcePickNew && state.linkedFileHandle) {
+          try {
+            await writeContentToFileHandle(state.linkedFileHandle, jsonString);
+            saveBackupMeta(state.linkedFileHandle.name || DEFAULT_BACKUP_FILENAME);
+            showToast(`Backup updated in ${state.linkedFileHandle.name || DEFAULT_BACKUP_FILENAME}.`);
+            return;
+          } catch (err) {
+            if (err && err.name === 'NotFoundError') {
+              await clearLinkedBackupHandle();
+              showToast('Previously selected file was moved or deleted. Choose a location again.', 'warning');
+              return;
+            }
+            if (err && (err.name === 'NotAllowedError' || err.name === 'AbortError')) {
+              showToast('Permission cancelled. Backup was not written.', 'warning');
+              return;
+            }
+            console.warn('Linked file write failed, falling back:', err);
+          }
+        }
+
+        // 2. Prompt to select a single file location directly (Chrome / Edge desktop & supported browsers)
+        if (typeof window.showSaveFilePicker === 'function') {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: DEFAULT_BACKUP_FILENAME,
+              types: [{
+                description: 'SponsorLedger JSON Backup',
+                accept: { 'application/json': ['.json'] }
+              }]
+            });
+            await writeContentToFileHandle(handle, jsonString);
+            state.linkedFileHandle = handle;
+            await persistLinkedBackupHandle(handle);
+            saveBackupMeta(handle.name || DEFAULT_BACKUP_FILENAME);
+            showToast(`Backup saved to ${handle.name || DEFAULT_BACKUP_FILENAME}.`);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('File picker unavailable, falling back:', err);
+          }
+        }
+
+        // 3. Mobile / browsers without showSaveFilePicker: send single file directly to selected app or Files
+        if (!forcePickNew && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function') {
+          try {
+            const file = new File([jsonString], DEFAULT_BACKUP_FILENAME, { type: 'application/json' });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: 'SponsorLedger Backup',
+                files: [file]
+              });
+              saveBackupMeta(DEFAULT_BACKUP_FILENAME);
+              showToast('Backup file saved via selected app.');
+              return;
+            }
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+            console.warn('Native app chooser unavailable, falling back to local download:', err);
+          }
+        }
+
+        // 4. Local single-file download fallback
+        downloadLocalBackupFile(jsonString);
+      } finally {
+        if (backupBtn) backupBtn.disabled = false;
+      }
+    }
+
+    function downloadLocalBackupFile(precomputedJson = null) {
+      try {
+        const jsonString = typeof precomputedJson === 'string' ? precomputedJson : buildBackupJSONString();
+        const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = DEFAULT_BACKUP_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        saveBackupMeta(DEFAULT_BACKUP_FILENAME);
+        showToast(`Saved locally as ${DEFAULT_BACKUP_FILENAME}.`);
+      } catch (e) {
+        console.error('Local backup download failed:', e);
+        showToast('Could not create local backup file.', 'error');
+      }
+    }
+
+    function triggerRestoreFilePicker() {
+      const input = document.getElementById('backup-restore-file');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleRestoreBackupFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(String(e.target?.result || ''));
+          if (!parsed || typeof parsed !== 'object') {
+            throw new Error('Invalid JSON file.');
+          }
+          const hasValidCollection = ['customers', 'distributors', 'products', 'transactions']
+            .some(k => Array.isArray(parsed[k]));
+          if (!hasValidCollection) {
+            throw new Error('This file does not look like a SponsorLedger backup.');
+          }
+
+          const nextCust = Array.isArray(parsed.customers) ? parsed.customers : [];
+          const nextDist = Array.isArray(parsed.distributors) ? parsed.distributors : [];
+          const nextProd = Array.isArray(parsed.products) ? parsed.products : [];
+          const nextTx = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+
+          openConfirmDialog(
+            'Restore from Backup File?',
+            `Replace current records on this device with ${file.name} (${nextCust.length} customers, ${nextDist.length} distributors, ${nextProd.length} products, ${nextTx.length} entries)?`,
+            () => {
+              state.customers = nextCust;
+              state.distributors = nextDist;
+              state.products = nextProd;
+              state.transactions = nextTx;
+              if (parsed.companyProfile && typeof parsed.companyProfile === 'object') {
+                state.companyProfile = { ...state.companyProfile, ...parsed.companyProfile };
+              }
+              closeDrawer('drawer-customer');
+              closeDrawer('drawer-distributor');
+              saveAllLocalData();
+              saveBackupMeta(file.name);
+              closeModal('modal-backup');
+              showToast('Database restored from backup file.');
+            }
+          );
+        } catch (err) {
+          console.error('Restore parse error:', err);
+          showToast(err?.message || 'Could not read backup file.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('Failed to read the selected file.', 'error');
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
     // ==================== BOOTSTRAP APP ====================
     loadLocalDatabase();
+    loadBackupMeta();
     refreshAllUI();
-    loadSavedCloudFileHandle().then(() => {
-      scheduleCloudBackupCheck('startup');
-    });
-    // Check schedule every 30 minutes if app stays open across midnight
-    setInterval(() => {
-      checkAndRunScheduledCloudBackup({ trigger: 'interval' });
-    }, 30 * 60 * 1000);
+    initLinkedBackupHandle();
   </script>
 </body>
 </html>
