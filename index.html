@@ -890,7 +890,7 @@
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
         <div>
           <h3 class="text-lg font-extrabold text-slate-900">Backup &amp; Restore</h3>
-          <p class="text-[11px] text-slate-500">Single-file backup to MEGA or WhatsApp</p>
+          <p class="text-[11px] text-slate-500">Share a single file via Quick Share or any app</p>
         </div>
         <button type="button" onclick="closeModal('modal-backup')" class="p-2 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -929,96 +929,32 @@
           </div>
         </div>
 
-        <!-- 1. DIRECT MEGA CLOUD UPLOAD & RESTORE (Works inside AppCreator24 APK & browsers) -->
-        <div class="p-4 rounded-2xl bg-red-50/70 border border-red-200/80 space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">
-                M
-              </div>
-              <div class="min-w-0">
-                <h4 class="text-xs sm:text-sm font-bold text-slate-900">MEGA App / Cloud Backup</h4>
-                <p class="text-[11px] text-slate-600 truncate">Single file in <span class="font-semibold">SponsorLedger Backups</span></p>
-              </div>
-            </div>
-            <button type="button" id="btn-mega-disconnect" onclick="disconnectMegaAccount()" class="hidden text-[11px] font-semibold text-rose-700 hover:underline shrink-0">Disconnect</button>
-          </div>
-
-          <!-- MEGA Login Form (Shown when disconnected) -->
-          <form id="mega-login-form" onsubmit="handleMegaConnect(event)" class="space-y-2.5">
-            <p class="text-[11px] text-slate-600 leading-relaxed">
-              Sign in once to upload your single <strong>SponsorLedger_Backup.json</strong> file straight into your MEGA app (APK-safe, no downloads needed).
-            </p>
-            <input id="mega-email-input" type="email" required autocomplete="username" placeholder="MEGA Email *" class="w-full px-3 py-2 rounded-xl bg-white border border-red-200 text-xs sm:text-sm focus:outline-none focus:border-red-500" />
-            <input id="mega-password-input" type="password" required autocomplete="current-password" placeholder="MEGA Password *" class="w-full px-3 py-2 rounded-xl bg-white border border-red-200 text-xs sm:text-sm focus:outline-none focus:border-red-500" />
-            <div id="mega-2fa-wrap" class="hidden">
-              <input id="mega-2fa-input" type="text" inputmode="numeric" maxlength="10" placeholder="6-digit 2FA Code (if enabled)" class="w-full px-3 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm focus:outline-none focus:border-red-500" />
-            </div>
-            <button type="submit" id="btn-mega-connect" class="w-full py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
-              <span>Connect MEGA &amp; Upload Backup</span>
-            </button>
-            <p class="text-[10px] text-slate-500 leading-relaxed">
-              Only your MEGA session token is kept on this device—your password is never saved. Files remain private &amp; end-to-end encrypted in your own MEGA account.
-            </p>
-          </form>
-
-          <!-- MEGA Connected Controls -->
-          <div id="mega-connected-panel" class="hidden space-y-2.5">
-            <div class="px-3 py-2 rounded-xl bg-white border border-red-200/80 flex items-center justify-between gap-2 text-xs">
-              <span class="flex items-center gap-1.5 text-slate-800 font-semibold min-w-0">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-                <span id="mega-account-email" class="truncate">Connected</span>
-              </span>
-              <a href="https://mega.nz/fm" target="_blank" rel="noopener" class="text-[11px] font-semibold text-red-700 hover:underline shrink-0">Open MEGA</a>
-            </div>
-            <p id="mega-last-upload-label" class="text-[11px] text-slate-600 px-0.5">Ready to upload single file to MEGA</p>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" id="btn-mega-upload" onclick="uploadSingleBackupToMega()" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Upload Backup</span>
-              </button>
-              <button type="button" id="btn-mega-restore" onclick="restoreSingleBackupFromMega()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-red-50 text-red-700 border border-red-300 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
-                <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>Restore File</span>
-              </button>
-            </div>
-          </div>
-
-          <p id="mega-status-msg" class="hidden text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed"></p>
-        </div>
-
-        <!-- 2. WHATSAPP BACKUP & SHARE FILE TO APPS -->
-        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80 space-y-2.5">
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+        <!-- 1. SHARE SINGLE BACKUP FILE (Quick Share or Any App) -->
+        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+          <div class="flex items-start gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
             </div>
             <div class="min-w-0">
-              <h4 class="text-xs sm:text-sm font-bold text-slate-900">WhatsApp App Backup</h4>
-              <p class="text-[11px] text-slate-600">Send directly to WhatsApp (e.g., Message Yourself)</p>
+              <h4 class="text-xs sm:text-sm font-bold text-slate-900">Share Single Backup File</h4>
+              <p class="text-[11px] text-slate-600 mt-0.5">Send <strong>SponsorLedger_Backup.json</strong> through Quick Share, Nearby Share, Drive, Files, or any app on your device.</p>
             </div>
           </div>
 
-          <button type="button" onclick="sendBackupToWhatsApp()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            <span>Send Backup to WhatsApp</span>
+          <button type="button" id="btn-share-backup-main" onclick="shareSingleBackupFile()" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center justify-center gap-2 active:scale-[0.99] transition">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            <span>Share Backup File</span>
           </button>
 
-          <button type="button" id="btn-share-file-apps" onclick="shareSingleBackupFileToApps()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 active:scale-[0.99] transition">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-            <span>Share .json File to WhatsApp / MEGA</span>
-          </button>
-          <p id="share-file-apk-note" class="hidden text-[10px] text-amber-800 leading-relaxed">
-            Inside Android APKs (like AppCreator24), file-share menus can close the app. Use <strong>Upload Backup</strong> (MEGA) or <strong>Send Backup to WhatsApp</strong> above instead.
-          </p>
-          <p id="whatsapp-backup-feedback" class="hidden text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-800 leading-relaxed"></p>
+          <p id="share-backup-status" class="hidden text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-indigo-200 text-slate-700 leading-relaxed"></p>
+          <p id="backup-env-hint" class="text-[10px] text-center text-slate-500"></p>
         </div>
 
-        <!-- 3. RESTORE FROM FILE OR WHATSAPP TEXT -->
+        <!-- 2. RESTORE FROM BACKUP FILE -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
           <div>
-            <h4 class="text-xs sm:text-sm font-bold text-slate-900">Restore from File or WhatsApp</h4>
-            <p class="text-[11px] text-slate-600 mt-0.5">Pick your <strong>SponsorLedger_Backup.json</strong> file or paste your WhatsApp backup message.</p>
+            <h4 class="text-xs sm:text-sm font-bold text-slate-900">Restore from Backup File</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5">Select your <strong>SponsorLedger_Backup.json</strong> file received via Quick Share or saved on your device.</p>
           </div>
           <label class="relative overflow-hidden w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99] transition">
             <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -1027,37 +963,15 @@
           </label>
           <div class="text-center">
             <button type="button" onclick="toggleRestorePasteBox()" class="text-[11px] font-semibold text-indigo-700 hover:underline transition">
-              Or paste backup text (from WhatsApp / Notes)
+              Or paste backup text
             </button>
           </div>
           <div id="backup-paste-restore-panel" class="hidden pt-1 space-y-2">
-            <textarea id="backup-paste-input" rows="4" placeholder="Paste your copied WhatsApp / SponsorLedger backup JSON here..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-indigo-500"></textarea>
+            <textarea id="backup-paste-input" rows="4" placeholder="Paste your copied SponsorLedger backup JSON here..." class="w-full p-2.5 rounded-xl bg-white border border-slate-200 text-[11px] font-mono text-slate-800 focus:outline-none focus:border-indigo-500"></textarea>
             <button type="button" onclick="handleRestorePastedBackup()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
               Restore Pasted Backup
             </button>
           </div>
-        </div>
-
-        <!-- 4. MANUAL COPY & LOCAL SAVE FALLBACK -->
-        <div class="space-y-2 pt-1 border-t border-slate-100">
-          <div class="flex flex-wrap items-center justify-center gap-3 text-[11px]">
-            <button type="button" onclick="openSafeCopyBackupPanel(false)" class="font-semibold text-slate-600 hover:text-indigo-700 hover:underline transition">
-              Copy Backup Data
-            </button>
-            <span class="text-slate-300">•</span>
-            <button type="button" id="btn-backup-local-link" onclick="downloadLocalBackupFile()" class="font-semibold text-slate-600 hover:text-indigo-700 hover:underline transition">
-              Save .json locally (browsers)
-            </button>
-            <button type="button" id="btn-change-backup-file" onclick="saveSingleFileBackup(true)" class="hidden font-semibold text-indigo-700 hover:underline">
-              Change Linked File
-            </button>
-          </div>
-
-          <!-- Hidden compatibility hooks for safe copy/mode notice -->
-          <div id="backup-safe-mode-banner" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[10px] text-amber-900">
-            <span id="backup-safe-mode-auto-note">APK Safe Mode active — use <strong>MEGA Upload</strong> or <strong>WhatsApp Backup</strong> above without closing the app.</span>
-          </div>
-          <p id="backup-env-hint" class="text-[10px] text-center text-slate-400"></p>
         </div>
 
         <!-- Crash-Free Copy Backup Panel -->
@@ -1162,15 +1076,6 @@
     const BACKUP_HANDLE_KEY = 'single_backup_file';
     const SAFE_BACKUP_MODE_KEY = 'sponsor_ledger_safe_backup_mode_v1';
     const PENDING_DOWNLOAD_KEY = 'sponsor_ledger_pending_download_v1';
-    const MEGA_SESSION_KEY = 'sponsor_ledger_mega_session_v1';
-    const MEGA_FOLDER_NAME = 'SponsorLedger Backups';
-    const MEGA_CDN_URLS = [
-      'https://unpkg.com/megajs/dist/main.browser-es.mjs',
-      'https://cdn.jsdelivr.net/npm/megajs/dist/main.browser-es.mjs'
-    ];
-    // Safe message length limits so WhatsApp deep links don't get truncated or rejected by Android
-    const WHATSAPP_MAX_RAW_CHARS = 18000;
-    const WHATSAPP_MAX_ENCODED_CHARS = 48000;
     const DIRECT_DISTRIBUTOR_ID = '__direct__';
     const DIRECT_DISTRIBUTOR_LABEL = 'Direct / Not Specified';
 
@@ -1196,10 +1101,7 @@
       },
       linkedFileHandle: null,
       safeBackupMode: false,
-      safeModeAutoTriggered: false,
-      megaSession: null,
-      megaBusy: false,
-      megaModule: null
+      safeModeAutoTriggered: false
     };
 
     function formatINR(amount) {
@@ -1225,13 +1127,6 @@
             fileName: parsed.fileName || DEFAULT_BACKUP_FILENAME,
             lastChannel: parsed.lastChannel || ''
           };
-        }
-        const megaRaw = localStorage.getItem(MEGA_SESSION_KEY);
-        if (megaRaw) {
-          const megaParsed = JSON.parse(megaRaw);
-          if (megaParsed && megaParsed.session) {
-            state.megaSession = megaParsed;
-          }
         }
         state.safeBackupMode = localStorage.getItem(SAFE_BACKUP_MODE_KEY) === '1';
       } catch (e) {
@@ -1268,38 +1163,22 @@
 
       const nameEl = document.getElementById('backup-file-name');
       const lastEl = document.getElementById('backup-last-time');
-      const changeBtn = document.getElementById('btn-change-backup-file');
-      const safeBanner = document.getElementById('backup-safe-mode-banner');
-      const safeAutoNote = document.getElementById('backup-safe-mode-auto-note');
-      const localLinkBtn = document.getElementById('btn-backup-local-link');
-      const shareApkNote = document.getElementById('share-file-apk-note');
       const envHintEl = document.getElementById('backup-env-hint');
 
-      const safeMode = isSafeBackupActive();
-      const webViewDetected = isAndroidWebView();
       const displayFileName = state.linkedFileHandle?.name || state.backupMeta.fileName || DEFAULT_BACKUP_FILENAME;
       const channelSuffix = state.backupMeta.lastChannel ? ` • via ${state.backupMeta.lastChannel}` : '';
       if (nameEl) nameEl.textContent = displayFileName;
       if (lastEl) lastEl.textContent = `Last backup: ${formatBackupTimestamp(state.backupMeta.lastBackupAt)}${state.backupMeta.lastBackupAt ? channelSuffix : ''}`;
-      if (changeBtn) changeBtn.classList.toggle('hidden', safeMode || !state.linkedFileHandle);
-      if (safeBanner) safeBanner.classList.toggle('hidden', !safeMode);
-      if (shareApkNote) shareApkNote.classList.toggle('hidden', !webViewDetected);
-      if (localLinkBtn) localLinkBtn.classList.toggle('hidden', safeMode);
+
       if (envHintEl) {
-        envHintEl.textContent = webViewDetected
-          ? 'Mode: APK / Android WebView (MEGA & WhatsApp direct backup ready)'
-          : safeMode
-            ? 'Mode: Safe Mode enabled (MEGA & WhatsApp direct backup ready)'
-            : 'Mode: Standard Browser (MEGA, WhatsApp & .json file sharing ready)';
+        if (supportsNativeFileShare()) {
+          envHintEl.textContent = 'Ready to share via Quick Share or any app on this device';
+        } else if (isAndroidWebView()) {
+          envHintEl.textContent = 'Share sheet unavailable in this WebView APK (safe copy fallback ready)';
+        } else {
+          envHintEl.textContent = 'Share sheet unavailable in this browser — saves single .json file directly';
+        }
       }
-
-      if (safeAutoNote) {
-        safeAutoNote.innerHTML = state.safeModeAutoTriggered
-          ? 'Direct file downloads closed the app earlier. Use <strong>MEGA Upload</strong> or <strong>WhatsApp Backup</strong> above to back up safely without closing the app.'
-          : 'APK Safe Mode active — use <strong>MEGA Upload</strong> or <strong>WhatsApp Backup</strong> above without closing the app.';
-      }
-
-      renderMegaSectionUI();
     }
 
     function openBackupModal() {
@@ -1307,8 +1186,7 @@
         document.getElementById('backup-safe-copy-panel')?.classList.add('hidden');
         document.getElementById('backup-paste-restore-panel')?.classList.add('hidden');
         document.getElementById('backup-safe-copy-feedback')?.classList.add('hidden');
-        document.getElementById('mega-status-msg')?.classList.add('hidden');
-        document.getElementById('whatsapp-backup-feedback')?.classList.add('hidden');
+        document.getElementById('share-backup-status')?.classList.add('hidden');
         renderBackupStatusUI();
         openModal('modal-backup');
       } catch (e) {
@@ -1317,401 +1195,97 @@
       }
     }
 
-    // ==================== DIRECT MEGA CLOUD BACKUP & RESTORE ====================
-    function saveMegaSessionToStorage(email, sessionObj, lastMegaBackupAt = '') {
-      state.megaSession = {
-        email: email || state.megaSession?.email || '',
-        session: sessionObj,
-        lastMegaBackupAt: lastMegaBackupAt || state.megaSession?.lastMegaBackupAt || ''
-      };
-      try {
-        localStorage.setItem(MEGA_SESSION_KEY, JSON.stringify(state.megaSession));
-      } catch (e) {
-        console.warn('Could not save MEGA session:', e);
+    // ==================== SINGLE-FILE SHARE (QUICK SHARE / ANY APP) ====================
+    // Builds a shareable File object if the browser/WebView exposes the Web Share Files API
+    function createShareableBackupFile(jsonString) {
+      if (typeof File !== 'function' || typeof navigator === 'undefined') return null;
+      if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null;
+
+      // Try application/json first, then text/plain (same .json filename) for broader Android compatibility
+      const mimeTypes = ['application/json', 'text/plain'];
+      for (const mime of mimeTypes) {
+        try {
+          const file = new File([jsonString], DEFAULT_BACKUP_FILENAME, { type: mime });
+          if (navigator.canShare({ files: [file] })) return file;
+        } catch (e) {
+          // Try next MIME type
+        }
       }
-      renderMegaSectionUI();
+      return null;
     }
 
-    function clearMegaSessionStorage() {
-      state.megaSession = null;
+    function supportsNativeFileShare() {
       try {
-        localStorage.removeItem(MEGA_SESSION_KEY);
+        return Boolean(createShareableBackupFile('{}'));
       } catch (e) {
-        // Ignore storage errors
+        return false;
       }
-      renderMegaSectionUI();
     }
 
-    function setMegaStatus(message, tone = 'info') {
-      const el = document.getElementById('mega-status-msg');
+    function setShareBackupStatus(message, tone = 'info') {
+      const el = document.getElementById('share-backup-status');
       if (!el) return;
       if (!message) {
         el.classList.add('hidden');
         return;
       }
-      const cls = tone === 'error'
+      el.className = tone === 'error'
         ? 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 leading-relaxed'
         : tone === 'success'
           ? 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 leading-relaxed'
-          : 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 leading-relaxed';
-      el.className = cls;
+          : tone === 'warning'
+            ? 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed'
+            : 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-indigo-200 text-slate-700 leading-relaxed';
       el.textContent = message;
       el.classList.remove('hidden');
     }
 
-    function renderMegaSectionUI() {
-      const loginForm = document.getElementById('mega-login-form');
-      const connectedPanel = document.getElementById('mega-connected-panel');
-      const disconnectBtn = document.getElementById('btn-mega-disconnect');
-      const emailEl = document.getElementById('mega-account-email');
-      const lastLabel = document.getElementById('mega-last-upload-label');
-      const isConnected = Boolean(state.megaSession && state.megaSession.session);
-
-      if (loginForm) loginForm.classList.toggle('hidden', isConnected);
-      if (connectedPanel) connectedPanel.classList.toggle('hidden', !isConnected);
-      if (disconnectBtn) disconnectBtn.classList.toggle('hidden', !isConnected);
-      if (emailEl && isConnected) emailEl.textContent = state.megaSession.email || 'MEGA Connected';
-      if (lastLabel && isConnected) {
-        lastLabel.textContent = state.megaSession.lastMegaBackupAt
-          ? `Last uploaded: ${formatBackupTimestamp(state.megaSession.lastMegaBackupAt)}`
-          : 'Connected — tap Upload Backup to create SponsorLedger_Backup.json';
-      }
-
-      const connectBtn = document.getElementById('btn-mega-connect');
-      const uploadBtn = document.getElementById('btn-mega-upload');
-      const restoreBtn = document.getElementById('btn-mega-restore');
-      if (connectBtn) connectBtn.disabled = state.megaBusy;
-      if (uploadBtn) uploadBtn.disabled = state.megaBusy;
-      if (restoreBtn) restoreBtn.disabled = state.megaBusy;
-    }
-
-    // Dynamically loads MEGA browser SDK on demand so offline app startup is unaffected
-    async function loadMegaSDK() {
-      if (state.megaModule && state.megaModule.Storage) return state.megaModule;
-      let lastErr = null;
-      for (const url of MEGA_CDN_URLS) {
-        try {
-          const mod = await import(url);
-          if (mod && mod.Storage) {
-            state.megaModule = mod;
-            return mod;
-          }
-        } catch (err) {
-          lastErr = err;
-          console.warn('MEGA SDK load attempt failed:', url, err);
-        }
-      }
-      throw new Error('Could not connect to MEGA library. Check your internet connection.' + (lastErr?.message ? ` (${lastErr.message})` : ''));
-    }
-
-    async function resumeMegaStorageSession() {
-      if (!state.megaSession || !state.megaSession.session) {
-        throw new Error('MEGA account is not connected.');
-      }
-      const { Storage } = await loadMegaSDK();
-      const storage = Storage.fromJSON(state.megaSession.session);
-      if (storage.api) storage.api.userAgent = null;
-      await storage.reload();
-      return storage;
-    }
-
-    async function getOrCreateMegaBackupFolder(storage, createIfMissing = true) {
-      const children = Array.isArray(storage.root?.children) ? storage.root.children : [];
-      let folder = children.find(c => c.directory && c.name === MEGA_FOLDER_NAME);
-      if (!folder && createIfMissing) {
-        folder = await storage.mkdir(MEGA_FOLDER_NAME);
-      }
-      return folder || null;
-    }
-
-    async function uploadJsonToMegaStorage(storage) {
-      const folder = await getOrCreateMegaBackupFolder(storage, true);
-      const oldFiles = (Array.isArray(folder.children) ? folder.children : [])
-        .filter(c => !c.directory && c.name === DEFAULT_BACKUP_FILENAME);
-
+    // Shares only the single SponsorLedger_Backup.json file directly via Quick Share or any chosen app
+    async function shareSingleBackupFile() {
+      const btn = document.getElementById('btn-share-backup-main');
       const jsonString = buildBackupJSONString(true, false);
-      const bytes = new TextEncoder().encode(jsonString);
+      const file = createShareableBackupFile(jsonString);
 
-      // Upload new copy first so the previous backup is never lost if upload fails mid-way
-      const uploaded = await folder.upload({
-        name: DEFAULT_BACKUP_FILENAME,
-        size: bytes.byteLength,
-        allowUploadBuffering: true,
-        forceHttps: true
-      }, bytes).complete;
-
-      // Move previous versions to MEGA Rubbish Bin so only one active file sits in the folder
-      for (const oldFile of oldFiles) {
-        if (oldFile.nodeId && uploaded && oldFile.nodeId === uploaded.nodeId) continue;
+      // Keep navigator.share() directly inside the click gesture so Android/iOS won't block the Share sheet
+      if (file) {
+        if (btn) btn.disabled = true;
         try {
-          await oldFile.delete(false);
-        } catch (delErr) {
-          console.warn('Could not clean old MEGA copy:', delErr);
-        }
-      }
-
-      const nowISO = new Date().toISOString();
-      if (typeof storage.toJSON === 'function') {
-        saveMegaSessionToStorage(state.megaSession?.email || '', storage.toJSON(), nowISO);
-      }
-      saveBackupMeta(DEFAULT_BACKUP_FILENAME, 'MEGA Cloud');
-      return formatByteSize(jsonString);
-    }
-
-    function formatMegaErrorMessage(err) {
-      const raw = String(err?.message || err || 'MEGA error occurred.');
-      if (/-26|EMFA|MFA|2FA/i.test(raw)) {
-        document.getElementById('mega-2fa-wrap')?.classList.remove('hidden');
-        return '2FA is enabled on your MEGA account. Enter your 6-digit authenticator code and try again.';
-      }
-      if (/-9|ENOENT|invalid.*login|EBLOCKED/i.test(raw)) {
-        return 'Invalid MEGA email or password (or account temporarily blocked). Please check and try again.';
-      }
-      if (/-15|ESID|session/i.test(raw)) {
-        return 'Your MEGA session expired. Please sign in again.';
-      }
-      return raw;
-    }
-
-    async function handleMegaConnect(event) {
-      event.preventDefault();
-      if (state.megaBusy) return;
-
-      const email = (document.getElementById('mega-email-input')?.value || '').trim();
-      const password = document.getElementById('mega-password-input')?.value || '';
-      const secondFactorCode = (document.getElementById('mega-2fa-input')?.value || '').trim();
-      if (!email || !password) {
-        setMegaStatus('Please enter your MEGA email and password.', 'error');
-        return;
-      }
-
-      state.megaBusy = true;
-      renderMegaSectionUI();
-      setMegaStatus('Connecting to MEGA securely...', 'info');
-
-      try {
-        const { Storage } = await loadMegaSDK();
-        const opts = {
-          email,
-          password,
-          userAgent: null,
-          keepalive: false
-        };
-        if (secondFactorCode) opts.secondFactorCode = secondFactorCode;
-
-        const storage = new Storage(opts);
-        await storage.ready;
-
-        // Persist only the session token—never the raw password
-        saveMegaSessionToStorage(email, storage.toJSON(), '');
-        document.getElementById('mega-password-input').value = '';
-        document.getElementById('mega-2fa-input').value = '';
-
-        setMegaStatus('Connected! Uploading SponsorLedger_Backup.json...', 'info');
-        const sizeLabel = await uploadJsonToMegaStorage(storage);
-        setMegaStatus(`Uploaded SponsorLedger_Backup.json (${sizeLabel}) to MEGA folder "${MEGA_FOLDER_NAME}".`, 'success');
-        showToast('Backup uploaded to your MEGA account!');
-      } catch (err) {
-        console.error('MEGA connect/upload error:', err);
-        const msg = formatMegaErrorMessage(err);
-        setMegaStatus(msg, 'error');
-        showToast(msg, 'error');
-      } finally {
-        state.megaBusy = false;
-        renderMegaSectionUI();
-      }
-    }
-
-    async function uploadSingleBackupToMega() {
-      if (state.megaBusy) return;
-      state.megaBusy = true;
-      renderMegaSectionUI();
-      setMegaStatus('Uploading SponsorLedger_Backup.json to MEGA...', 'info');
-
-      try {
-        const storage = await resumeMegaStorageSession();
-        const sizeLabel = await uploadJsonToMegaStorage(storage);
-        setMegaStatus(`Updated SponsorLedger_Backup.json (${sizeLabel}) in MEGA folder "${MEGA_FOLDER_NAME}".`, 'success');
-        showToast('Single backup file updated on MEGA!');
-      } catch (err) {
-        console.error('MEGA upload error:', err);
-        const raw = String(err?.message || err || '');
-        if (/-15|ESID|session/i.test(raw)) {
-          clearMegaSessionStorage();
-        }
-        const msg = formatMegaErrorMessage(err);
-        setMegaStatus(msg, 'error');
-        showToast(msg, 'error');
-      } finally {
-        state.megaBusy = false;
-        renderMegaSectionUI();
-      }
-    }
-
-    async function restoreSingleBackupFromMega() {
-      if (state.megaBusy) return;
-      state.megaBusy = true;
-      renderMegaSectionUI();
-      setMegaStatus('Checking MEGA for SponsorLedger_Backup.json...', 'info');
-
-      try {
-        const storage = await resumeMegaStorageSession();
-        const folder = await getOrCreateMegaBackupFolder(storage, false);
-        const folderMatches = folder && Array.isArray(folder.children)
-          ? folder.children.filter(c => !c.directory && c.name === DEFAULT_BACKUP_FILENAME)
-          : [];
-        const rootMatches = Array.isArray(storage.root?.children)
-          ? storage.root.children.filter(c => !c.directory && c.name === DEFAULT_BACKUP_FILENAME)
-          : [];
-        const candidates = (folderMatches.length > 0 ? folderMatches : rootMatches)
-          .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
-
-        if (candidates.length === 0) {
-          setMegaStatus(`No "${DEFAULT_BACKUP_FILENAME}" file found in MEGA yet.`, 'error');
-          showToast('No backup file found on MEGA yet.', 'warning');
+          // Pass only title + files (no text field) so Quick Share sends strictly the single .json file
+          await navigator.share({
+            title: 'SponsorLedger Backup',
+            files: [file]
+          });
+          saveBackupMeta(DEFAULT_BACKUP_FILENAME, 'Share Sheet');
+          setShareBackupStatus(`Shared ${DEFAULT_BACKUP_FILENAME} (${formatByteSize(jsonString)}).`, 'success');
+          showToast('Backup file shared!');
           return;
-        }
-
-        const latest = candidates[0];
-        setMegaStatus('Downloading & decrypting backup from MEGA...', 'info');
-        const buf = await latest.downloadBuffer({ forceHttps: true });
-        const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
-        const text = new TextDecoder('utf-8').decode(bytes);
-
-        setMegaStatus('Backup loaded! Confirm restore in the dialog.', 'success');
-        processRestoreJSONString(text, `MEGA (${DEFAULT_BACKUP_FILENAME})`);
-      } catch (err) {
-        console.error('MEGA restore error:', err);
-        const raw = String(err?.message || err || '');
-        if (/-15|ESID|session/i.test(raw)) {
-          clearMegaSessionStorage();
-        }
-        const msg = formatMegaErrorMessage(err);
-        setMegaStatus(msg, 'error');
-        showToast(msg, 'error');
-      } finally {
-        state.megaBusy = false;
-        renderMegaSectionUI();
-      }
-    }
-
-    function disconnectMegaAccount() {
-      openConfirmDialog(
-        'Disconnect MEGA Account?',
-        'This signs out your MEGA session from this device. Your uploaded backup file in MEGA will stay untouched.',
-        async () => {
-          try {
-            if (state.megaSession?.session) {
-              const { Storage } = await loadMegaSDK();
-              const storage = Storage.fromJSON(state.megaSession.session);
-              if (storage.api) storage.api.userAgent = null;
-              await storage.close().catch(() => {});
-            }
-          } catch (e) {
-            // Clear local session even if offline
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return;
           }
-          clearMegaSessionStorage();
-          setMegaStatus('Disconnected from MEGA.', 'info');
-          showToast('MEGA account disconnected.');
+          console.warn('Native share sheet failed:', err);
+          setShareBackupStatus(
+            `Could not open Share sheet (${err?.message || 'unsupported in this app'}). Opening safe fallback below.`,
+            'warning'
+          );
+          if (isSafeBackupActive()) {
+            openSafeCopyBackupPanel(false);
+            return;
+          }
+        } finally {
+          if (btn) btn.disabled = false;
         }
-      );
-    }
-
-    // ==================== WHATSAPP BACKUP & APP FILE SHARE ====================
-    function setWhatsAppFeedback(message, tone = 'success') {
-      const el = document.getElementById('whatsapp-backup-feedback');
-      if (!el) return;
-      if (!message) {
-        el.classList.add('hidden');
-        return;
-      }
-      el.className = tone === 'warning'
-        ? 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed'
-        : 'text-[11px] font-semibold px-2.5 py-2 rounded-xl bg-white border border-emerald-200 text-emerald-800 leading-relaxed';
-      el.textContent = message;
-      el.classList.remove('hidden');
-    }
-
-    // Opens WhatsApp directly (APK-safe) with compact backup text ready to send (e.g. Message Yourself)
-    function sendBackupToWhatsApp() {
-      const hasEmbeddedLogo = Boolean(state.companyProfile?.logoData && String(state.companyProfile.logoData).startsWith('data:'));
-      let payload = buildBackupJSONString(true, false);
-      let logoExcluded = false;
-
-      if (payload.length > WHATSAPP_MAX_RAW_CHARS && hasEmbeddedLogo) {
-        payload = buildBackupJSONString(false, false);
-        logoExcluded = true;
-      }
-
-      const header = `SponsorLedger_Backup.json (${formatBackupTimestamp(new Date().toISOString())})\n`;
-      const fullMessage = header + payload;
-      const encoded = encodeURIComponent(fullMessage);
-
-      if (encoded.length > WHATSAPP_MAX_ENCODED_CHARS) {
-        setWhatsAppFeedback(
-          `Your backup (${formatByteSize(payload)}) is too large for a single WhatsApp text link. Use "Upload Backup" to MEGA above for unlimited single-file backup, or copy manually below.`,
+      } else if (isSafeBackupActive()) {
+        setShareBackupStatus(
+          'This APK WebView does not expose Quick Share / file sharing. Copy the backup data below—or open this app in Android Chrome to share the .json file directly.',
           'warning'
         );
         openSafeCopyBackupPanel(false);
-        showToast('Backup too large for WhatsApp link — use MEGA or Copy.', 'warning');
         return;
       }
 
-      const waUrl = `https://api.whatsapp.com/send?text=${encoded}`;
-      const a = document.createElement('a');
-      a.href = waUrl;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-
-      saveBackupMeta(DEFAULT_BACKUP_FILENAME, 'WhatsApp');
-      setWhatsAppFeedback(
-        logoExcluded
-          ? 'Opening WhatsApp (logo skipped to fit message size limit). Send to "Message Yourself" and keep it safe!'
-          : 'Opening WhatsApp with your backup ready. Pick "Message Yourself" or a backup chat to save it.'
-      );
-      showToast('Opening WhatsApp with your backup...');
-    }
-
-    // Shares an actual SponsorLedger_Backup.json file via the device Share sheet (pick WhatsApp or MEGA app)
-    async function executeNativeFileShare() {
-      const jsonString = buildBackupJSONString(true, false);
-      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && typeof File === 'function') {
-        try {
-          const file = new File([jsonString], DEFAULT_BACKUP_FILENAME, { type: 'application/json' });
-          if (navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              title: 'SponsorLedger Backup',
-              files: [file]
-            });
-            saveBackupMeta(DEFAULT_BACKUP_FILENAME, 'Share Sheet');
-            setWhatsAppFeedback('Shared SponsorLedger_Backup.json via selected app.');
-            showToast('Backup file shared!');
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          console.warn('Native share sheet failed:', err);
-        }
-      }
-      // Desktop / browsers without file share fall back to saving the single file
+      // Desktop / standard browsers without native file share save the single .json file directly
       await saveSingleFileBackup(false);
-    }
-
-    function shareSingleBackupFileToApps() {
-      if (isAndroidWebView()) {
-        openConfirmDialog(
-          'Share .json File in APK?',
-          'On AppCreator24 APKs, opening the Android file-share menu can sometimes close the app. Use "Upload Backup" (MEGA) or "Send Backup to WhatsApp" above for crash-free backup—or tap Confirm to test file sharing.',
-          () => {
-            executeNativeFileShare();
-          }
-        );
-        return;
-      }
-      executeNativeFileShare();
     }
 
     function copySafeExportText() {
